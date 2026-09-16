@@ -83,6 +83,16 @@ Use the latest explicit user decisions to resolve outdated descriptions and upda
 
 The category, data sources, models, and stack are subject to the statuses recorded in the context. Optional ideas are not commitments. Course requirements must be distinguished from the team's proposed plan; do not invent deadlines or assessment criteria.
 
+### Course plan and incremental delivery
+
+The course plan, summarised in the detailed context, describes the direction of one evolving project. The user explicitly stated that implementing every topic is not required. Distinguish a course topic, an explicit homework requirement, and a team commitment. Confirm applicable homework details before treating a topic or a suggested tool as mandatory. Stage dates are not confirmed submission deadlines.
+
+Build a runnable application and its validation and release process early, in parallel with data investigation. Develop successive homework results in the same service, preserving a working version after each stage. Early fixtures or stubs must be identified as such; they do not establish dataset availability or recommendation quality. Keep substantial domain-specific modelling dependent on the data findings.
+
+For each proposed stage, identify the user or engineering outcome, the smallest useful change, its data and component dependencies, and how it will be demonstrated or checked. Plan relevant observability, failure handling, security checks, deployment, and rollback alongside the feature. Scale these to the actual components and agreed scope; do not invent production load targets or adopt infrastructure to match a topic list.
+
+RAG, agent architectures, Harness, MCP, ACP, automatic retraining, and named tools such as Grafana or Langfuse remain conditional on a useful scenario or an explicit assignment. If LLM components are selected, include prompt versions, evaluation, latency, cost, and applicable untrusted-input risks. The course plan alone does not authorise introducing these components, purchasing hosting, or registering a domain. Apply the scope and deferred-opportunity rules below when a course topic makes an optional feature worth revisiting.
+
 ## Keep documentation and plans current
 
 ### Record completed work and accepted decisions
