@@ -1,0 +1,17 @@
+# Сырые выгрузки: крупные, воспроизводятся скриптами, содержат чужой авторский текст.
+data/raw/
+
+# Промежуточные файлы не храним, кроме разметки и её исходников:
+# они небольшие, невоспроизводимы автоматически и нужны для сверки.
+data/interim/*
+!data/interim/annotation_sample.parquet
+!data/interim/labels_batch*.jsonl
+!data/interim/verification_blind.csv
+
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/

@@ -1,0 +1,25 @@
+{"ann_id":151,"descriptors":["full body"]}
+{"ann_id":152,"descriptors":[],"note":"award history and producer only, no flavour language"}
+{"ann_id":153,"descriptors":["pear","sweet","delicate","mango","juicy"]}
+{"ann_id":154,"descriptors":["thick","bitter","sweet","chocolate"]}
+{"ann_id":155,"descriptors":["spicy","warming","aromatic","bold"],"note":"bundle: presentation box of five blends"}
+{"ann_id":156,"descriptors":["vegetal","bitter","fresh","bold"],"note":"french text"}
+{"ann_id":157,"descriptors":["smooth","sweet","fruity"]}
+{"ann_id":158,"descriptors":["floral","smooth","apricot","orange blossom","muscatel","malt"]}
+{"ann_id":159,"descriptors":["smooth","rich","mineral","lingering","roasted","nutty","sweet"]}
+{"ann_id":160,"descriptors":["sweet","full body","malt","intense","sticky rice","honey"]}
+{"ann_id":161,"descriptors":["cinnamon","spicy"]}
+{"ann_id":162,"descriptors":["smooth","chocolate","bittersweet","thick"]}
+{"ann_id":163,"descriptors":[],"note":"production notes only, no flavour language"}
+{"ann_id":164,"descriptors":["complex","deep"]}
+{"ann_id":165,"descriptors":["succulent","thick","satin","sweet","honey"]}
+{"ann_id":166,"descriptors":["fragrant","refreshing","soft","clean","umami","balanced","smooth"]}
+{"ann_id":167,"descriptors":["cinnamon","cardamom","ginger","anise","clove","spicy"],"note":"french text"}
+{"ann_id":168,"descriptors":[],"note":"garden management narrative, flavour sentence truncated"}
+{"ann_id":169,"descriptors":[],"note":"production narrative only, no flavour language"}
+{"ann_id":170,"descriptors":["complex","layered","syrupy","sweet","long finish","smooth"]}
+{"ann_id":171,"descriptors":["bergamot","brisk","medium body"]}
+{"ann_id":172,"descriptors":["peppermint","brisk","aromatic"]}
+{"ann_id":173,"descriptors":[],"note":"cultivation and processing only, no flavour language"}
+{"ann_id":174,"descriptors":[],"note":"only a negated descriptor, nothing asserted"}
+{"ann_id":175,"descriptors":["aromatic","sharp","round","fruity","grape","smooth finish"]}

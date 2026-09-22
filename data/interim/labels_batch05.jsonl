@@ -1,0 +1,25 @@
+{"ann_id": 101, "descriptors": ["bright", "floral", "fresh", "sweet", "creamy", "full body"]}
+{"ann_id": 102, "descriptors": [], "note": "brand story only, no flavour language"}
+{"ann_id": 103, "descriptors": ["smooth", "apricot"]}
+{"ann_id": 104, "descriptors": ["creamy", "milky", "sweet", "thick", "osmanthus", "long finish"]}
+{"ann_id": 105, "descriptors": [], "note": "production narrative, flavour sentence truncated"}
+{"ann_id": 106, "descriptors": ["sweet", "fruity", "grassy", "smooth"]}
+{"ann_id": 107, "descriptors": ["dandelion"]}
+{"ann_id": 108, "descriptors": ["bold"]}
+{"ann_id": 109, "descriptors": ["orchid", "longan", "cannabis", "mushroom", "savory", "sweet", "roasted", "aromatic"]}
+{"ann_id": 110, "descriptors": ["sweet", "viscous", "fruity", "floral", "smooth"]}
+{"ann_id": 111, "descriptors": [], "note": "cultivar and processing only, no flavour language"}
+{"ann_id": 112, "descriptors": ["mouth-coating", "warming", "complex", "bitter", "huigan"]}
+{"ann_id": 113, "descriptors": ["warming", "spicy", "chocolate"]}
+{"ann_id": 114, "descriptors": ["bright", "sweet", "creamy"], "note": "revised after independent review: thin/thick are usucha/koicha grade names, not texture"}
+{"ann_id": 115, "descriptors": ["bold", "aromatic"]}
+{"ann_id": 116, "descriptors": ["refreshing", "umami", "sweet"]}
+{"ann_id": 117, "descriptors": ["bright", "smooth", "sweet", "creamy", "fresh", "silky"]}
+{"ann_id": 118, "descriptors": ["bamboo", "nutty", "sweet aftertaste", "lingering", "floral"]}
+{"ann_id": 119, "descriptors": ["floral", "pastry", "cherimoya", "asian pear", "sweet", "clean finish", "fresh", "vegetal", "smooth", "balanced"]}
+{"ann_id": 120, "descriptors": ["cinnamon", "spicy", "sweet"]}
+{"ann_id": 121, "descriptors": ["subtle", "mild"]}
+{"ann_id": 122, "descriptors": [], "note": "fermentation and production notes only"}
+{"ann_id": 123, "descriptors": ["floral", "corn"]}
+{"ann_id": 124, "descriptors": ["milky", "full body", "creme brulee", "balanced"]}
+{"ann_id": 125, "descriptors": ["aromatic", "light body", "refreshing", "roasted"]}
