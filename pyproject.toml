@@ -13,19 +13,48 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
     "pytest>=8.3",
+    "pytest-cov>=7.1.0",
+    "httpx2>=2.13.1",
+    "pre-commit>=4.6.2",
+    "pre-commit-hooks>=6.0.0",
+]
+web = [
+    "asyncpg>=0.31.0",
+    "fastapi>=0.141.1",
+    "pydantic-settings>=2.15.0",
+    "uvicorn>=0.53.0",
 ]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
 
+[tool.uv]
+default-groups = ["dev", "web"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "B", "SIM"]
 
 [tool.mypy]
+plugins = ["pydantic.mypy"]
 python_version = "3.12"
 strict = true
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--strict-markers --cov=src.web --cov-branch --cov-report=term-missing --cov-report=html --cov-report=xml"
+markers = ["integration: requires a running PostgreSQL instance; enable with --run-integration"]
+
+[tool.coverage.run]
+data_file = "artifacts/coverage/.coverage"
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[tool.coverage.html]
+directory = "artifacts/coverage/html"
+
+[tool.coverage.xml]
+output = "artifacts/coverage/coverage.xml"
