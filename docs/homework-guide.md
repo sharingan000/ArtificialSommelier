@@ -2,7 +2,7 @@
 
 Готовы приложение с PostgreSQL, три эндпоинта, тесты и coverage.
 Добавлены Docker, Compose, pre-commit и конфигурация CI/CD.
-Первый запуск проверок на GitHub и публикация образа ещё предстоят.
+Проверки на GitHub прошли: Linux, Windows и запуск контейнеров. [Образ v0.1.0 опубликован](https://github.com/sharingan000/ArtificialSommelier/actions/runs/35989993713).
 
 ## Запуск через Docker
 
@@ -123,7 +123,8 @@ Compose читает `docker-compose.yml` и запускает их вмест�
 Обычный push только проверяет код. Push тега `v0.1.0` дополнительно публикует образ
 в GHCR после успешных проверок. Тег обязан совпадать с версией в `pyproject.toml`.
 Процедура выпуска находится в [README](../README.md#checks-and-releases).
-Первый удалённый прогон и публикация пока не выполнены.
+[Первый CI](https://github.com/sharingan000/ArtificialSommelier/actions/runs/35989843667)
+успешен: 78 тестов Linux, 75 тестов Windows, проверка контейнеров; coverage веб-кода 100%.
 
 Практика: открыть `.pre-commit-config.yaml` и `.github/workflows/ci.yml`, найти `on`,
 `jobs`, `needs` и условие у `publish`. Объяснить, почему обычный push не выпускает образ,

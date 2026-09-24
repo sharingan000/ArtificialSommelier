@@ -10,7 +10,7 @@
 ## Status as of 2026-09-24
 
 The data pipeline, FastAPI application, PostgreSQL connection pool, three operational
-endpoints and test coverage reporting are implemented. Docker and Compose configuration is available. Pre-commit and GitHub Actions configuration are implemented; the first hosted run and image publication are pending. Recommendation models are not implemented yet.
+endpoints and test coverage reporting are implemented. Docker and Compose configuration is available. Pre-commit and GitHub Actions configuration are implemented; Linux, Windows and container checks have passed on GitHub; version 0.1.0 has been published to GHCR. Recommendation models are not implemented yet.
 
 For the team: [short homework guide](docs/homework-guide.md).
 
@@ -23,7 +23,7 @@ For the team: [short homework guide](docs/homework-guide.md).
 | Подбор и ранжирование | не начат |
 | Web application | Settings, connection pool, liveness, version and database health endpoints |
 | Containers | Dockerfile and Compose for the application and PostgreSQL |
-| CI/CD | Checks and GHCR release workflow configured; hosted execution pending |
+| CI/CD | Linux, Windows and Compose checks pass on GitHub; version 0.1.0 published to GHCR |
 
 ## Быстрый старт
 
@@ -100,11 +100,12 @@ To release, update the project version, run `uv lock`, commit the reviewed chang
 push the branch. After the branch checks pass, create and push the matching tag:
 
 ```text
-git tag -a v0.1.0 -m "Release 0.1.0"
-git push origin v0.1.0
+git tag -a v0.1.1 -m "Release 0.1.1"
+git push origin v0.1.1
 ```
 
-This is an example for the current version, not a command to repeat for every release.
+This example assumes the project version has first been updated to 0.1.1. The existing
+v0.1.0 tag must not be recreated or moved.
 All workflows, source files and the lock file must already be committed. GitHub Actions
 must be enabled and allowed to write packages. GHCR login uses the job's automatic
 `GITHUB_TOKEN`; no personal registry password is stored in this project. Package access
@@ -113,11 +114,28 @@ Only the release job receives `packages: write`. Actions are pinned to commit SH
 
 The workflow publishes an image; deployment to a server is not configured. The local
 Compose setup still builds source with the `artificial-sommelier:local` tag.
-The first actual GitHub Actions run, Windows result and GHCR publication remain pending
-until these changes are committed and pushed. Local validation cannot confirm repository
-permissions or hosted execution. Locally, actionlint and all pre-commit checks pass; all
-78 tests passed in Linux with Python 3.12 and PostgreSQL, with 100% web coverage. The
-workflow HTTP smoke test and valid/invalid release-tag checks also passed.
+The published image is `ghcr.io/sharingan000/artificialsommelier:0.1.0`, available for
+Linux amd64 and arm64. [Release workflow](https://github.com/sharingan000/ArtificialSommelier/actions/runs/35989993713).
+Authenticate Docker to GHCR with `docker login ghcr.io -u YOUR_GITHUB_USERNAME` and
+a personal access token (classic) with `read:packages`, entered at the password prompt.
+The account must have access to the package. After authenticating, the
+published image can be used with the existing local Compose configuration:
+
+```text
+docker pull ghcr.io/sharingan000/artificialsommelier:0.1.0
+docker tag ghcr.io/sharingan000/artificialsommelier:0.1.0 artificial-sommelier:local
+docker compose up --no-build -d --wait
+```
+
+`--no-build` keeps the downloaded image. A later `up --build` replaces the local tag with
+a source build. Package download requires access to the package; see
+[GHCR authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
+
+[The first hosted CI run](https://github.com/sharingan000/ArtificialSommelier/actions/runs/35989843667)
+passed: 78 tests on Linux with PostgreSQL, 75 passed and 3 explicitly skipped on Windows,
+and the Compose HTTP smoke test. Web coverage is 100% on both test runners. Local
+pre-commit, mypy and actionlint checks also pass. Windows Docker Desktop startup has not
+been tested; the Windows job verifies Python tests only.
 
 References: [GitHub image publication](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images),
 [uv in GitHub Actions](https://docs.astral.sh/uv/guides/integration/github/).
@@ -387,7 +405,7 @@ docs/research/      обследование источников по чаю, �
 
 **Application and release.** Settings, PostgreSQL connectivity and operational endpoints
 and coverage reporting are ready, together with Docker and CI/CD configuration. Remaining
-work includes the first hosted release and a defense rehearsal.
+work is the team’s defense rehearsal; the first hosted checks and image release are complete.
 
 ## Оговорки, которые надо знать
 
