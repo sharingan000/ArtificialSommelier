@@ -49,9 +49,13 @@ python_version = "3.12"
 strict = true
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+module = ["src.ml.*"]
+disallow_subclassing_any = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --cov=src.web --cov-branch --cov-report=term-missing --cov-report=html --cov-report=xml"
+addopts = "--strict-markers --cov=src.web --cov=src.ml --cov-branch --cov-report=term-missing --cov-report=html --cov-report=xml"
 markers = ["integration: requires a running PostgreSQL instance; enable with --run-integration"]
 
 [tool.coverage.run]

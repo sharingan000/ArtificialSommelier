@@ -16,13 +16,15 @@ Run:
 
 from __future__ import annotations
 
+import re
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from src.data.descriptor_eval import LABEL_DIR, ROOT, SAMPLE, TEXT_LIMIT, build
+from src.data.descriptor_eval import LABEL_DIR, OUT, ROOT, SAMPLE, TEXT_LIMIT, build
 
 CATALOG: Path = ROOT / "data" / "processed" / "tea_catalog.parquet"
 TRAIN_SAMPLE: Path = LABEL_DIR / "annotation_train_sample.parquet"
@@ -34,6 +36,8 @@ FIRST_ANN_ID: int = 1001
 MIN_PER_CATEGORY: int = 20
 BATCH_SIZE: int = 25
 SEED: int = 20261010
+NEAR_DUPLICATE_JACCARD: float = 0.7
+WORD: re.Pattern[str] = re.compile(r"[a-z0-9]+")
 SAMPLE_COLUMNS: list[str] = [
     "ann_id",
     "tea_id",
@@ -42,6 +46,40 @@ SAMPLE_COLUMNS: list[str] = [
     "vendor_site",
     "description_flavor",
 ]
+
+
+def word_set(text: str) -> frozenset[str]:
+    return frozenset(WORD.findall(text.lower()))
+
+
+def near_duplicates(
+    texts: Sequence[str], references: Sequence[str], threshold: float = NEAR_DUPLICATE_JACCARD
+) -> list[bool]:
+    """Flag texts whose word overlap with any reference text reaches the threshold.
+
+    Exact matching misses the same tea sold under another year or package size, for
+    example `2021 Lumber Slut` against `2023 Lumber Slut`; word Jaccard catches it.
+
+    Args:
+        texts: Sequence[str] - candidate texts
+        references: Sequence[str] - texts that must stay unseen, the evaluation set
+        threshold: float - minimum Jaccard similarity counted as a near duplicate
+
+    Return:
+        list[bool]: one flag per candidate text
+    """
+    reference_sets = [word_set(text) for text in references]
+    flags: list[bool] = []
+    for text in texts:
+        words = word_set(text)
+        flags.append(
+            any(
+                len(words & other) >= threshold * len(words | other)
+                for other in reference_sets
+                if words or other
+            )
+        )
+    return flags
 
 
 def text_key(text: pd.Series) -> pd.Series:
@@ -141,8 +179,16 @@ def main() -> None:
         print(f"batches written: {count}")
     elif command == "build":
         frame = build(TRAIN_SAMPLE, TRAIN_LABELS)
-        frame.to_parquet(TRAIN_OUT, index=False)
-        print(f"annotated items: {len(frame)} -> {TRAIN_OUT}")
+        evaluation = pd.read_parquet(OUT)
+        flags = near_duplicates(
+            (frame["name"] + " " + frame["text"]).tolist(),
+            (evaluation["name"] + " " + evaluation["text"]).tolist(),
+        )
+        kept = frame[[not flag for flag in flags]].reset_index(drop=True)
+        kept.to_parquet(TRAIN_OUT, index=False)
+        print(f"annotated items: {len(frame)}, near duplicates of evaluation removed: {sum(flags)}")
+        print(f"training items: {len(kept)} -> {TRAIN_OUT}")
+        frame = kept
         print(f"with descriptors: {int(frame['has_flavour_text'].sum())}")
     else:
         print("usage: python -m src.data.descriptor_train sample | batches <dir> | build")

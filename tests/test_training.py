@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.training import train
+from src.training import register, tracking, train
 from src.training.config import ExperimentConfig
 from src.training.data import TEST_PATH, TRAIN_PATH
 from src.training.metrics import item_report, label_report, negation_false_positives, summarise
@@ -94,7 +94,8 @@ def test_training_run_logs_model_metrics_and_datasets(
     small.write_text(
         (CONFIGS / f"{config_name}.yaml")
         .read_text(encoding="utf-8")
-        .replace(f"min_support: {config.min_support}", "min_support: 5"),
+        .replace(f"min_support: {config.min_support}", "min_support: 5")
+        + "\nselection_folds: 2\n",
         encoding="utf-8",
     )
 
@@ -102,6 +103,7 @@ def test_training_run_logs_model_metrics_and_datasets(
 
     run = mlflow.get_run(run_id)
     assert 0.0 <= run.data.metrics["micro_f1"] <= 1.0
+    assert 0.0 <= run.data.metrics["cv_micro_f1"] <= 1.0
     contexts = {
         tag.value
         for dataset_input in run.inputs.dataset_inputs
@@ -111,3 +113,16 @@ def test_training_run_logs_model_metrics_and_datasets(
     assert contexts == {"training", "evaluation"}
     model = mlflow.pyfunc.load_model(f"runs:/{run_id}/model")
     assert isinstance(model.predict(["sweet floral oolong"])[0], dict)
+    requirements = mlflow.pyfunc.get_model_dependencies(f"runs:/{run_id}/model")
+    listed = Path(requirements).read_text(encoding="utf-8")
+    assert "scikit-learn==" in listed
+    assert "alembic" not in listed
+
+    first = register.register(run_id, "champion")
+    second = register.register(run_id)
+    register.set_alias("champion", second.version)
+    client = mlflow.MlflowClient()
+    champion = client.get_model_version_by_alias(tracking.MODEL_NAME, "champion")
+    assert champion.version == second.version != first.version
+    assert champion.run_id == run_id
+    assert set(champion.tags) >= {"cv_micro_f1", "test_micro_f1", "train_data_sha256"}

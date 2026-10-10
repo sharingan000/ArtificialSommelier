@@ -31,5 +31,6 @@ class Settings(BaseSettings):
     mlflow_tracking_uri: str | None = Field(default=None, min_length=1)
     model_name: str = Field(default="tea-descriptor-extractor", min_length=1)
     model_alias: str = Field(default="champion", min_length=1)
-    model_load_timeout_seconds: float = Field(default=120.0, gt=0, allow_inf_nan=False)
+    model_load_timeout_seconds: float = Field(default=30.0, gt=0, allow_inf_nan=False)
+    model_retry_seconds: float = Field(default=15.0, gt=0, allow_inf_nan=False)
     inference_timeout_seconds: float = Field(default=5.0, gt=0, allow_inf_nan=False)

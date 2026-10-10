@@ -13,8 +13,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-import mlflow
 import numpy as np
+from mlflow.pyfunc.model import PythonModel
 from scipy import sparse
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -23,7 +23,7 @@ from sklearn.multiclass import OneVsRestClassifier
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import MultiLabelBinarizer
 
-from src.data.descriptor_vocab import SYNONYMS, canonical
+from src.data.descriptor_vocab import SYNONYMS, canonical, expand
 
 DescriptorScores = dict[str, float]
 
@@ -193,22 +193,42 @@ class LinearExtractor:
     def predict_scores(self, texts: Sequence[str]) -> list[DescriptorScores]:
         probabilities = self.probabilities(texts)
         return [
-            {
-                label: round(float(score), 4)
-                for label, score, threshold in zip(self.labels, row, self.thresholds, strict=True)
-                if score >= threshold
-            }
+            most_specific(
+                {
+                    label: round(float(score), 4)
+                    for label, score, threshold in zip(
+                        self.labels, row, self.thresholds, strict=True
+                    )
+                    if score >= threshold
+                }
+            )
             for row in probabilities
         ]
 
 
-class DescriptorExtractorModel(mlflow.pyfunc.PythonModel):
+def most_specific(scores: DescriptorScores) -> DescriptorScores:
+    """Drop descriptors implied by a more specific predicted one, e.g. `citrus` next to `lemon`.
+
+    Training targets include broader terms, so a model predicts both levels; the
+    broader one adds nothing and is scored as a spurious descriptor.
+
+    Args:
+        scores: DescriptorScores - predicted descriptors with scores
+
+    Return:
+        DescriptorScores: the same scores without implied broader descriptors
+    """
+    implied = {broader for label in scores for broader in expand(label) if broader != label}
+    return {label: score for label, score in scores.items() if label not in implied}
+
+
+class DescriptorExtractorModel(PythonModel):
     """MLflow pyfunc wrapper: a list of texts in, descriptor scores per text out."""
 
     def __init__(self, extractor: Extractor) -> None:
         self.extractor = extractor
 
     def predict(
-        self, model_input: list[str], params: dict[str, Any] | None = None
+        self, context: Any, model_input: list[str], params: dict[str, Any] | None = None
     ) -> list[dict[str, float]]:
         return self.extractor.predict_scores(model_input)

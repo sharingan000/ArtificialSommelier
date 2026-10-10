@@ -16,6 +16,7 @@ from src.data.descriptor_train import (
     candidate_pool,
     draw,
     export_batches,
+    near_duplicates,
 )
 
 
@@ -85,3 +86,13 @@ def test_export_batches_splits_sample(tmp_path: Path) -> None:
     assert count == 2
     second = (tmp_path / "train_batch02.md").read_text(encoding="utf-8")
     assert second.count("### ann_id") == 5
+
+
+def test_near_duplicates_catch_same_tea_from_another_year() -> None:
+    references = ["2021 Lumber Slut raw puerh, thick camphor and pine"]
+    texts = [
+        "2023 Lumber Slut raw puerh, thick camphor and pine",
+        "Jasmine green tea with a light floral finish",
+    ]
+
+    assert near_duplicates(texts, references, threshold=0.7) == [True, False]

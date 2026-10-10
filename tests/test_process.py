@@ -183,3 +183,28 @@ def test_registry_loader_requires_tracking_uri(settings: Settings) -> None:
     settings.mlflow_tracking_uri = None
     with pytest.raises(ValueError, match="APP_MLFLOW_TRACKING_URI"):
         load_from_registry(settings)
+
+
+def test_failed_startup_load_is_retried_in_background(settings: Settings, pool: MagicMock) -> None:
+    settings.model_retry_seconds = 0.05
+    loaded = LoadedModel(info=INFO, predictor=FakePredictor())
+    loader = MagicMock(side_effect=[ConnectionError("registry down"), loaded])
+    with TestClient(create_app(settings, loader)) as client:
+        assert client.post("/api/v1/process", json={"text": "floral"}).status_code == 503
+        deadline = time.monotonic() + 5
+        while client.app.state.model is None and time.monotonic() < deadline:
+            time.sleep(0.02)
+        response = client.post("/api/v1/process", json={"text": "floral"})
+    assert response.status_code == 200
+    assert response.json()["model"]["version"] == "2"
+    assert loader.call_count == 2
+
+
+def test_retry_stops_on_shutdown(settings: Settings, pool: MagicMock) -> None:
+    settings.model_retry_seconds = 0.01
+    loader = MagicMock(side_effect=ConnectionError("registry down"))
+    with TestClient(create_app(settings, loader)):
+        time.sleep(0.1)
+    calls = loader.call_count
+    time.sleep(0.1)
+    assert loader.call_count == calls >= 2

@@ -16,7 +16,7 @@ from mlflow.entities.model_registry import ModelVersion
 
 from src.training import tracking
 
-COPIED_METRICS: tuple[str, ...] = ("micro_f1", "micro_precision", "micro_recall")
+COPIED_METRICS: tuple[str, ...] = ("cv_micro_f1", "micro_f1", "micro_precision", "micro_recall")
 
 
 def register(run_id: str, alias: str | None = None) -> ModelVersion:
@@ -38,7 +38,7 @@ def register(run_id: str, alias: str | None = None) -> ModelVersion:
         "train_data_sha256": run.data.tags.get("data.train.sha256", ""),
         "git_commit": run.data.tags.get("mlflow.source.git.commit", ""),
     } | {
-        f"test_{name}": f"{run.data.metrics[name]:.4f}"
+        (name if name.startswith("cv_") else f"test_{name}"): f"{run.data.metrics[name]:.4f}"
         for name in COPIED_METRICS
         if name in run.data.metrics
     }
@@ -68,7 +68,8 @@ def show() -> None:
         aliases = ", ".join(by_version.get(version.version, [])) or "-"
         print(
             f"v{version.version}  {version.tags.get('run_name', ''):<26} "
-            f"micro_f1={version.tags.get('test_micro_f1', '?'):<7} aliases: {aliases}"
+            f"cv_micro_f1={version.tags.get('cv_micro_f1', '?'):<7} "
+            f"test_micro_f1={version.tags.get('test_micro_f1', '?'):<7} aliases: {aliases}"
         )
 
 

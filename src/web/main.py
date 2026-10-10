@@ -1,13 +1,13 @@
 import asyncio
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 import asyncpg
 from fastapi import FastAPI
 
 from src.web.logging import RequestLoggingMiddleware, configure_logging, log_event
-from src.web.model import ModelLoader, load_from_registry, load_model
+from src.web.model import ModelLoader, keep_loading, load_from_registry, load_model
 from src.web.routes import router
 from src.web.settings import Settings
 
@@ -43,6 +43,9 @@ def create_app(
         app.state.db_pool = pool
         model = await load_model(configuration, model_loader)
         app.state.model = model
+        retry: asyncio.Task[None] | None = None
+        if model is None and configuration.mlflow_tracking_uri is not None:
+            retry = asyncio.create_task(keep_loading(app.state, configuration, model_loader))
         log_event(
             "application_started",
             version=configuration.version,
@@ -51,6 +54,10 @@ def create_app(
         try:
             yield
         finally:
+            if retry is not None:
+                retry.cancel()
+                with suppress(asyncio.CancelledError):
+                    await retry
             try:
                 async with asyncio.timeout(configuration.db_timeout_seconds):
                     await pool.close()

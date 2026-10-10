@@ -573,7 +573,7 @@ def log_to_mlflow(summary: dict[str, object], train_path: Path, test_path: Path)
     Return:
         str: the MLflow run id
     """
-    tracking.configure()
+    tracking.configure(tracking.EDA_EXPERIMENT)
     description = "Exploratory analysis of the descriptor training and evaluation sets."
     with mlflow.start_run(run_name="eda", description=description) as active:
         mlflow.set_tag("stage", "eda")

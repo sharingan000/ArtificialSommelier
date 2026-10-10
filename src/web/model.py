@@ -9,6 +9,7 @@ from typing import Protocol
 import mlflow
 from mlflow import MlflowClient, pyfunc
 from pydantic import BaseModel
+from starlette.datastructures import State
 
 from src.web.health import ComponentHealth
 from src.web.logging import log_event
@@ -65,12 +66,15 @@ def load_from_registry(settings: Settings) -> LoadedModel:
     return LoadedModel(info=info, predictor=model)
 
 
-async def load_model(settings: Settings, loader: ModelLoader) -> LoadedModel | None:
-    """Load the serving model once at startup without letting a failure stop the service.
+async def load_model(
+    settings: Settings, loader: ModelLoader, attempt: int = 1
+) -> LoadedModel | None:
+    """Try to load the serving model without letting a failure stop the service.
 
     Args:
         settings: Settings - model coordinates and load timeout
         loader: ModelLoader - blocking function that fetches the model
+        attempt: int - attempt number reported in the logs
 
     Return:
         LoadedModel | None: the model, or None when it is not configured or failed to load
@@ -78,7 +82,11 @@ async def load_model(settings: Settings, loader: ModelLoader) -> LoadedModel | N
     if settings.mlflow_tracking_uri is None:
         return None
     started = perf_counter()
-    coordinates = {"model_name": settings.model_name, "model_alias": settings.model_alias}
+    coordinates = {
+        "model_name": settings.model_name,
+        "model_alias": settings.model_alias,
+        "attempt": attempt,
+    }
     try:
         async with asyncio.timeout(settings.model_load_timeout_seconds):
             loaded = await asyncio.to_thread(loader, settings)
@@ -96,9 +104,28 @@ async def load_model(settings: Settings, loader: ModelLoader) -> LoadedModel | N
     log_event(
         "model_loaded",
         duration_ms=round((perf_counter() - started) * 1000, 3),
+        attempt=attempt,
         **loaded.info.model_dump(),
     )
     return loaded
+
+
+async def keep_loading(state: State, settings: Settings, loader: ModelLoader) -> None:
+    """Retry a failed startup load until the first success, then stop for good.
+
+    The model is still loaded once per process: after a success nothing reloads it,
+    so a moved alias takes effect only after a restart.
+
+    Args:
+        state: State - application state whose `model` is filled on success
+        settings: Settings - model coordinates and retry interval
+        loader: ModelLoader - blocking function that fetches the model
+    """
+    attempt = 1
+    while state.model is None:
+        await asyncio.sleep(settings.model_retry_seconds)
+        attempt += 1
+        state.model = await load_model(settings, loader, attempt)
 
 
 async def predict(model: LoadedModel, text: str, timeout_seconds: float) -> dict[str, float]:

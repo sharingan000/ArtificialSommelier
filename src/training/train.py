@@ -10,6 +10,8 @@ import sys
 import tempfile
 import time
 from collections import Counter
+from dataclasses import replace
+from importlib.metadata import version
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -29,9 +31,23 @@ from src.training import tracking
 from src.training.config import ExperimentConfig
 from src.training.data import TEST_PATH, TRAIN_PATH, Split, load_split, log_inputs
 from src.training.eda import GRID, INK_MUTED, SERIES, SURFACE, apply_style, subtitle
-from src.training.metrics import item_report, label_report, negation_false_positives, summarise
+from src.training.metrics import (
+    Tally,
+    item_report,
+    label_report,
+    negation_false_positives,
+    summarise,
+)
 
 THRESHOLD_GRID: np.ndarray = np.round(np.arange(0.05, 0.96, 0.05), 2)
+SERVING_PACKAGES: tuple[str, ...] = (
+    "mlflow-skinny",
+    "scikit-learn",
+    "scipy",
+    "numpy",
+    "pandas",
+    "cloudpickle",
+)
 INPUT_EXAMPLE: list[str] = [
     "A gentle oolong with orchid aroma, creamy body and a long honeyed finish.",
 ]
@@ -106,6 +122,43 @@ def fit(config: ExperimentConfig, train: Split) -> Extractor:
         thresholds = np.full(len(labels), config.threshold)
     pipeline.fit(train.texts, targets)
     return LinearExtractor(pipeline, labels, thresholds)
+
+
+def cross_validated_f1(config: ExperimentConfig, train: Split) -> float:
+    """Micro F1 of the configuration from K-fold cross-validation inside train.
+
+    This is the model selection metric: choosing the champion by it keeps the test
+    set for an unbiased final estimate.
+
+    Args:
+        config: ExperimentConfig - configuration to fit on every fold
+        train: Split - full training split
+
+    Return:
+        float: micro F1 pooled over all held-out folds
+    """
+    folds = KFold(config.selection_folds, shuffle=True, random_state=config.seed)
+    pooled: list[pd.DataFrame] = []
+    for fit_rows, held_out_rows in folds.split(train.frame):
+        fitted = fit(config, replace(train, frame=train.frame.iloc[fit_rows]))
+        held_out = replace(train, frame=train.frame.iloc[held_out_rows].reset_index(drop=True))
+        pooled.append(
+            item_report(
+                held_out.frame["name"].tolist(),
+                held_out.raw_labels,
+                fitted.predict_scores(held_out.texts),
+            )
+        )
+    items = pd.concat(pooled, ignore_index=True)
+    return Tally(
+        int(items["matched"].sum()),
+        int(items["predicted_only"].sum()),
+        int(items["reference_only"].sum()),
+    ).f1
+
+
+def model_requirements() -> list[str]:
+    return [f"{package}=={version(package)}" for package in SERVING_PACKAGES]
 
 
 def plot_label_f1(labels: pd.DataFrame, title: str, path: Path) -> None:
@@ -213,11 +266,13 @@ def run(config_path: Path) -> str:
         started = time.perf_counter()
         extractor = fit(config, train)
         train_seconds = time.perf_counter() - started
+        cv_micro_f1 = cross_validated_f1(config, train)
 
         items, labels, latency_ms = evaluate(extractor, test)
         train_items, train_labels, _ = evaluate(extractor, train)
         metrics = summarise(items, labels)
         metrics |= {
+            "cv_micro_f1": cv_micro_f1,
             "train_micro_f1": summarise(train_items, train_labels)["micro_f1"],
             "negated_false_positives": float(items["negated_false_positives"].sum()),
             "train_seconds": train_seconds,
@@ -230,6 +285,7 @@ def run(config_path: Path) -> str:
             name="model",
             python_model=DescriptorExtractorModel(extractor),
             input_example=INPUT_EXAMPLE,
+            pip_requirements=model_requirements(),
         )
         print(json.dumps({"run_id": active.info.run_id, **metrics}, indent=2))
         return active.info.run_id

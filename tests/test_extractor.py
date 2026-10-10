@@ -16,6 +16,7 @@ from src.ml.extractor import (
     DictionaryHits,
     LinearExtractor,
     model_text,
+    most_specific,
     negated_labels,
 )
 
@@ -100,4 +101,10 @@ def test_linear_extractor_applies_per_label_thresholds() -> None:
 def test_pyfunc_wrapper_delegates_to_extractor() -> None:
     model = DescriptorExtractorModel(DictionaryExtractor(["floral"]))
 
-    assert model.predict(["floral", "plain"]) == [{"floral": 1.0}, {}]
+    assert model.predict(None, ["floral", "plain"]) == [{"floral": 1.0}, {}]
+
+
+def test_most_specific_drops_implied_broader_descriptors() -> None:
+    scores = {"lemon": 0.9, "citrus": 0.8, "fruity": 0.7, "floral": 0.6}
+
+    assert most_specific(scores) == {"lemon": 0.9, "floral": 0.6}

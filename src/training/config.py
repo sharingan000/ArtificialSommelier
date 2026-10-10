@@ -27,6 +27,7 @@ class ExperimentConfig:
     threshold_mode: ThresholdMode = "global"
     threshold: float = 0.5
     cv_folds: int = 5
+    selection_folds: int = 5
     seed: int = 20261010
 
     @classmethod
