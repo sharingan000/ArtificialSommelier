@@ -20,6 +20,8 @@ dev = [
 ]
 ml = [
     "matplotlib>=3.11.2",
+    "mlflow>=3.17.0",
+    "scikit-learn>=1.9.1",
 ]
 web = [
     "asyncpg>=0.31.0",

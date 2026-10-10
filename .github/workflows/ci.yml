@@ -107,11 +107,14 @@ jobs:
     timeout-minutes: 15
     env:
       APP_DB_PASSWORD: ci-only-password
+      MLFLOW_DB_PASSWORD: ci-only-mlflow-password
+      ARTIFACT_STORE_ACCESS_KEY: ci-only-access-key
+      ARTIFACT_STORE_SECRET_KEY: ci-only-secret-key
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Build and start services
-        run: docker compose up --build -d --wait --wait-timeout 90
+        run: docker compose up --build -d --wait --wait-timeout 180
       - name: Check HTTP endpoints
         run: |
           python3 - <<'PY'
@@ -130,6 +133,9 @@ jobs:
                   else:
                       assert body['status'] == 'ok', body
                   print(path, body)
+          with urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=10) as response:
+              assert response.status == 200
+              print('/mlflow/health', response.read().decode())
           PY
       - name: Show service logs
         if: failure()
