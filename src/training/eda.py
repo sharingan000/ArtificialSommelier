@@ -8,7 +8,8 @@ how descriptors depend on tea category.
 
 Figures and a JSON summary are written to artifacts/eda/.
 
-Run: python -m src.training.eda [train.parquet] [test.parquet]
+Run: python -m src.training.eda [train.parquet] [test.parquet] [--log]
+With --log the figures and summary are also recorded as the MLflow run "eda".
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import mlflow
 import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
@@ -31,6 +33,10 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import FixedLocator, MultipleLocator, NullLocator
 
 from src.data.descriptor_vocab import SYNONYMS, canonical, label_set
+from src.ml.extractor import negated_labels
+from src.training import tracking
+from src.training.data import load_split as load_tracked
+from src.training.data import log_inputs
 
 ROOT: Path = Path(__file__).resolve().parents[2]
 TRAIN: Path = ROOT / "data" / "processed" / "tea_descriptor_train.parquet"
@@ -61,11 +67,6 @@ SEQUENTIAL: tuple[str, ...] = (
     "#0d366b",
 )
 DIVERGING: tuple[str, ...] = ("#184f95", "#6da7ec", "#f0efec", "#ef8f8e", "#b8302f")
-
-NEGATION = re.compile(
-    r"\b(?:no|not|without|free of|zero|lacks?|lacking|never|nor|little to no|absence of)\b"
-    r"(?:\W+\w+){0,3}?\W+(?P<term>[a-z][a-z -]*)",
-)
 
 
 @dataclass(frozen=True)
@@ -379,14 +380,8 @@ def plot_literal_presence(train: Split, out_dir: Path) -> tuple[Path, float]:
 def negated_mentions(split: Split, vocabulary: set[str]) -> pd.DataFrame:
     rows: list[dict[str, object]] = []
     for labels, text in zip(split.labels, split.frame["text"], strict=True):
-        lowered = str(text).lower()
-        for match in NEGATION.finditer(lowered):
-            words = match.group("term").split()
-            for size in (2, 1):
-                candidate = canonical(" ".join(words[:size]).rstrip("s"))
-                if candidate in vocabulary:
-                    rows.append({"label": candidate, "labelled": candidate in labels})
-                    break
+        for label in sorted(negated_labels(str(text), vocabulary)):
+            rows.append({"label": label, "labelled": label in labels})
     return pd.DataFrame(rows, columns=["label", "labelled"])
 
 
@@ -556,10 +551,52 @@ def run(train_path: Path = TRAIN, test_path: Path = TEST, out_dir: Path = OUT_DI
     return summary
 
 
+def flatten(summary: dict[str, object], prefix: str = "") -> dict[str, float]:
+    flat: dict[str, float] = {}
+    for key, value in summary.items():
+        name = f"{prefix}{key}"
+        if isinstance(value, dict):
+            flat |= flatten(value, f"{name}.")
+        elif isinstance(value, int | float):
+            flat[name] = float(value)
+    return flat
+
+
+def log_to_mlflow(summary: dict[str, object], train_path: Path, test_path: Path) -> str:
+    """Record the analysis as an MLflow run linked to both datasets.
+
+    Args:
+        summary: dict[str, object] - output of run()
+        train_path: Path - training set the figures describe
+        test_path: Path - evaluation set the figures describe
+
+    Return:
+        str: the MLflow run id
+    """
+    tracking.configure()
+    description = "Exploratory analysis of the descriptor training and evaluation sets."
+    with mlflow.start_run(run_name="eda", description=description) as active:
+        mlflow.set_tag("stage", "eda")
+        log_inputs(
+            [
+                (load_tracked("train", train_path), "training"),
+                (load_tracked("test", test_path), "evaluation"),
+            ]
+        )
+        mlflow.log_param("min_support", MIN_SUPPORT)
+        mlflow.log_metrics(flatten(summary))
+        mlflow.log_artifacts(str(OUT_DIR), artifact_path="eda")
+        return active.info.run_id
+
+
 def main() -> None:
-    train = Path(sys.argv[1]) if len(sys.argv) > 1 else TRAIN
-    test = Path(sys.argv[2]) if len(sys.argv) > 2 else TEST
-    print(json.dumps(run(train, test), indent=2))
+    arguments = [argument for argument in sys.argv[1:] if argument != "--log"]
+    train = Path(arguments[0]) if arguments else TRAIN
+    test = Path(arguments[1]) if len(arguments) > 1 else TEST
+    summary = run(train, test)
+    print(json.dumps(summary, indent=2))
+    if "--log" in sys.argv:
+        print(f"logged EDA run {log_to_mlflow(summary, train, test)}")
 
 
 if __name__ == "__main__":

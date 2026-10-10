@@ -1,0 +1,5 @@
+﻿run_name: dictionary-negation
+model: dictionary
+description: Dictionary baseline that drops a match when the text negates it, for example "no astringency". Same vocabulary as the baseline.
+dictionary_min_count: 2
+skip_negated: true
