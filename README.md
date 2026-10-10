@@ -7,10 +7,14 @@
 краткого обзора, [docs/project-context.md](docs/project-context.md) для подробностей и принятых
 решений.
 
-## Status as of 2026-09-24
+## Status as of 2026-10-10
 
-The data pipeline, FastAPI application, PostgreSQL connection pool, three operational
-endpoints and test coverage reporting are implemented. Docker and Compose configuration is available. Pre-commit and GitHub Actions configuration are implemented; Linux, Windows and container checks have passed on GitHub; version 0.1.0 has been published to GHCR. Recommendation models are not implemented yet.
+Homework 2 is complete: FastAPI application, PostgreSQL pool, operational endpoints, tests,
+Docker, Compose, pre-commit and a CI/CD pipeline that published version 0.1.0 to GHCR.
+Homework 3 is implemented on `feature/hw3-mlflow`: an MLflow tracking server with separate
+backend and artifact stores, an annotated training set, EDA, six tracked experiments, a
+Model Registry with aliases and `POST /api/v1/process` serving the `champion` model.
+Recommendation ranking is not implemented yet.
 
 For the team: [short homework guide](docs/homework-guide.md).
 
@@ -19,11 +23,12 @@ For the team: [short homework guide](docs/homework-guide.md).
 | Категория напитка | чай, подтверждена данными |
 | Каталог | 7597 позиций из 21 магазина, собран |
 | Эталон для оценки извлечения признаков | 300 размеченных пар, сверен независимо |
-| Экстрактор вкусовых признаков | не начат |
+| Обучающий набор дескрипторов | 1200 размеченных пар, слепая сверка F1 0,932 |
+| Экстрактор вкусовых признаков | шесть вариантов в MLflow, лучший micro-F1 0,737 на эталоне |
 | Подбор и ранжирование | не начат |
-| Web application | Settings, connection pool, liveness, version and database health endpoints |
-| Containers | Dockerfile and Compose for the application and PostgreSQL |
-| CI/CD | Linux, Windows and Compose checks pass on GitHub; version 0.1.0 published to GHCR |
+| Web application | Operational endpoints and `POST /api/v1/process` with the registry model |
+| Containers | Application, PostgreSQL, MLflow server, its PostgreSQL and SeaweedFS in Compose |
+| CI/CD | Linux, Windows and Compose checks; the Compose job trains, registers and serves a model |
 
 ## Быстрый старт
 
@@ -187,7 +192,7 @@ The API version comes from the copied `pyproject.toml`.
 Compose passes selected `.env` values explicitly and overrides the database address with
 `db:5432`. The application and PostgreSQL share the `backend` network. PostgreSQL stores
 its data in `postgres_data`, independently of either container's writable layer.
-The application has a 1 CPU / 256 MiB limit, PostgreSQL 1 CPU / 512 MiB.
+The application has a 1 CPU / 512 MiB limit, PostgreSQL 1 CPU / 512 MiB.
 Each service rotates its Docker logs at 10 MB with up to three files.
 Docker's `json-file` log driver wraps existing output; structured application events are emitted as JSON on stdout. Health checks report status but do not automatically restart unhealthy
 containers. Initial startup waits for PostgreSQL readiness; ongoing database failures are
@@ -204,6 +209,42 @@ limits. Windows instructions have not yet been executed on Windows.
 
 References: [uv Docker guide](https://docs.astral.sh/uv/guides/integration/docker/),
 [Compose services](https://docs.docker.com/reference/compose-file/services/).
+
+## MLflow and model serving
+
+Compose also starts the experiment tracking stack:
+
+| Service | Role | Host address |
+| --- | --- | --- |
+| `mlflow` | Tracking Server, UI and Model Registry, MLflow 3.17.0 | [127.0.0.1:5000](http://127.0.0.1:5000) |
+| `mlflow-db` | Backend Store: PostgreSQL 17.11 for runs, parameters, metrics, datasets and the registry | not published |
+| `artifact-store` | Artifact Store: SeaweedFS 4.48 S3 bucket `mlflow-artifacts` | filer UI [127.0.0.1:8888](http://127.0.0.1:8888/buckets/mlflow-artifacts/) |
+
+The server runs with `--serve-artifacts`: clients upload and download artifacts through
+`mlflow:5000` and never receive object store credentials. Clients therefore disable
+presigned multipart downloads (`MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD=false`), which would
+point them at the internal store address. `MLFLOW_DB_PASSWORD`, `ARTIFACT_STORE_ACCESS_KEY`
+and `ARTIFACT_STORE_SECRET_KEY` come from `.env`. MinIO is not used because its images are
+no longer distributed. The server runs one worker with the job subsystem disabled; with it
+enabled, background consumers exhausted the 1 GiB limit and restarted workers.
+
+Training runs on the host against the server:
+
+```text
+uv run --locked python -m src.training.eda --log
+uv run --locked python -m src.training.train configs/experiments/dictionary_negation.yaml
+uv run --locked python -m src.training.register register <run_id> --alias champion
+uv run --locked python -m src.training.register alias champion <version>
+uv run --locked python -m src.training.register show
+```
+
+The application reads `APP_MLFLOW_TRACKING_URI`, `APP_MODEL_NAME` and `APP_MODEL_ALIAS`.
+At startup it resolves the alias to a version and loads `models:/<name>/<version>` once in a
+worker thread, so the reported version is the one actually loaded. If the registry is
+unavailable or the alias does not exist, the service still starts, logs `model_load_failed`
+and `/api/v1/process` returns 503. Moving an alias takes effect after
+`docker compose restart app`. The model code (`src/ml`) and the descriptor vocabulary are
+copied into the image because the pyfunc model references them.
 
 ## Run the web application
 
@@ -330,6 +371,13 @@ on Windows in this project. macOS startup has been verified locally.
   external runtime dependency. This query checks connectivity and SQL execution, not
   catalogue contents, schema completeness or write permissions.
 
+- `POST /api/v1/process` takes `{"text": "..."}` (1 to 5000 characters after trimming) and
+  returns descriptors sorted by score together with the model name, alias, registry version
+  and run ID. It returns 503 when no model is loaded or inference exceeds
+  `APP_INFERENCE_TIMEOUT_SECONDS`, and 422 for invalid input.
+- When `APP_MLFLOW_TRACKING_URI` is set, `/api/v1/health` also reports a `model` component:
+  one probe inference with its time, or `not_loaded` / `timeout` with HTTP 503.
+
 The pool opens connections on demand, so a database outage does not prevent application
 startup. It closes on application shutdown. Subsequent probes reconnect after PostgreSQL
 returns. Each application process has its own pool. Health responses use `Cache-Control: no-store`.
@@ -341,8 +389,9 @@ uv run --locked pytest -q
 uv run --locked pytest --run-integration -q
 ```
 
-The first command runs 75 tests without a database and explicitly skips 3 integration tests.
-The second runs all 78 tests against the development PostgreSQL configured through `.env`
+The first command runs 118 tests without a database and explicitly skips 3 integration tests.
+Training tests use a temporary SQLite MLflow store and do not need the tracking server.
+The second runs all 121 tests against the development PostgreSQL configured through `.env`
 and `APP_*`. Start PostgreSQL first; no separate Uvicorn process is required. Integration
 checks read the server version, reconnect after closing their own connection, verify failed
 password authentication and exhaust their own pool to check timeout and recovery. They do
@@ -369,15 +418,20 @@ The tests use `httpx2`, supported by the installed Starlette test client.
 ```
 data/processed/     готовые наборы, лежат в git
   tea_catalog.parquet             каталог, 7597 позиций, 29 полей
-  tea_descriptor_eval.parquet     эталон, 300 пар «текст, дескрипторы»
+  tea_descriptor_eval.parquet     эталон, 300 пар «текст, дескрипторы», тестовая выборка
+  tea_descriptor_train.parquet    обучающая выборка, 1200 пар
   tea_descriptors_annotated.json  словарь из разметки, 212 терминов
 data/interim/       разметка и её исходники, лежат в git
 data/raw/           сырые выгрузки, 91 МБ, вне git, воспроизводятся скриптами
 
-src/data/           сборка каталога, проверки качества, эталон, канонизация терминов
-src/web/            FastAPI application, settings, routes and PostgreSQL health probe
+src/data/           сборка каталога, проверки качества, выборки разметки, канонизация терминов
+src/ml/             descriptor extractors and the pyfunc wrapper shared with the service
+src/training/       EDA, MLflow datasets, experiments, metrics and registry commands
+src/web/            FastAPI application, settings, routes, health probes and model loading
+configs/experiments/ one YAML file per tracked experiment
+docker/mlflow/      MLflow server image with PostgreSQL and S3 clients
 scripts/            выгрузка магазинов, сбор Steepster, загрузка готовых наборов
-tests/              тесты фильтров и канонизации
+tests/              тесты данных, экстракторов, обучения и веб-приложения
 docs/data/          описание набора, правила разметки, промпт для проверки
 docs/research/      обследование источников по чаю, кофе, вину и пиву
 ```
@@ -388,7 +442,7 @@ docs/research/      обследование источников по чаю, �
   данными**. Что в каталоге, схема всех 29 полей, почему принято каждое неочевидное решение,
   известные дефекты и перекосы.
 - [docs/data/annotation-guideline.md](docs/data/annotation-guideline.md) — правила разметки
-  вкусовых дескрипторов, версия 1.1 после независимой сверки.
+  вкусовых дескрипторов, версия 1.2 после разметки обучающей выборки.
 - [docs/data/verification-prompt.md](docs/data/verification-prompt.md) — готовый промпт, чтобы
   независимо перепроверить разметку.
 - [docs/research/datasets-survey.md](docs/research/datasets-survey.md) — почему выбран чай,
@@ -396,10 +450,10 @@ docs/research/      обследование источников по чаю, �
 
 ## Что можно брать в работу прямо сейчас
 
-**Извлечение признаков.** Есть `tea_descriptor_eval.parquet` с правильными ответами и базовый
-замер: наивный словарный экстрактор даёт F1 около 0,74. Всё, что лучше, измеримо.
-Известные слабые места базового подхода описаны в
-[tea-catalog.md](docs/data/tea-catalog.md): границы слова, отрицания, обобщения.
+**Извлечение признаков.** Шесть вариантов сравнены в MLflow на эталоне. Лучший по micro-F1
+словарь с обработкой отрицаний (0,737); гибрид словаря и TF-IDF точнее (precision 0,69) и
+вдвое реже выдумывает дескрипторы на текстах без вкуса, но теряет полноту. Следующие шаги и
+причины описаны в [памятке](docs/homework-guide.md#дз-3-mlflow).
 
 **Подбор.** Каталог готов, можно строить исходный метод поиска по описаниям.
 
