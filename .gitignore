@@ -7,6 +7,9 @@ data/interim/*
 !data/interim/annotation_sample.parquet
 !data/interim/labels_batch*.jsonl
 !data/interim/verification_blind.csv
+!data/interim/annotation_train_sample.parquet
+!data/interim/labels_train_batch*.jsonl
+!data/interim/reviewer_train_labels.jsonl
 
 .venv/
 __pycache__/
@@ -20,3 +23,4 @@ __pycache__/
 !.env.example
 .local/
 artifacts/coverage/
+artifacts/eda/

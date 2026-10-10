@@ -18,6 +18,9 @@ dev = [
     "pre-commit>=4.6.2",
     "pre-commit-hooks>=6.0.0",
 ]
+ml = [
+    "matplotlib>=3.11.2",
+]
 web = [
     "asyncpg>=0.31.0",
     "fastapi>=0.141.1",
@@ -30,7 +33,7 @@ line-length = 100
 target-version = "py312"
 
 [tool.uv]
-default-groups = ["dev", "web"]
+default-groups = ["dev", "web", "ml"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "B", "SIM"]
