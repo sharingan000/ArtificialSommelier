@@ -249,7 +249,10 @@ ml = [
 web = [
     { name = "asyncpg" },
     { name = "fastapi" },
+    { name = "mlflow-skinny" },
+    { name = "pandas" },
     { name = "pydantic-settings" },
+    { name = "scikit-learn" },
     { name = "uvicorn" },
 ]
 
@@ -277,7 +280,10 @@ ml = [
 web = [
     { name = "asyncpg", specifier = ">=0.31.0" },
     { name = "fastapi", specifier = ">=0.141.1" },
+    { name = "mlflow-skinny", specifier = ">=3.17.0" },
+    { name = "pandas", specifier = ">=2.2" },
     { name = "pydantic-settings", specifier = ">=2.15.0" },
+    { name = "scikit-learn", specifier = ">=1.9.1" },
     { name = "uvicorn", specifier = ">=0.53.0" },
 ]
 

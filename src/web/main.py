@@ -7,18 +7,22 @@ import asyncpg
 from fastapi import FastAPI
 
 from src.web.logging import RequestLoggingMiddleware, configure_logging, log_event
+from src.web.model import ModelLoader, load_from_registry, load_model
 from src.web.routes import router
 from src.web.settings import Settings
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    """Build the API with a lazy connection pool managed by its lifespan.
+def create_app(
+    settings: Settings | None = None, model_loader: ModelLoader = load_from_registry
+) -> FastAPI:
+    """Build the API with a lazy connection pool and a model loaded once by its lifespan.
 
     Args:
         settings: Settings | None - explicit configuration or settings loaded from the environment
+        model_loader: ModelLoader - blocking function that fetches the serving model
 
     Return:
-        FastAPI: application that starts without requiring the database to be available
+        FastAPI: application that starts without requiring the database or the model
     """
     configuration = settings if settings is not None else Settings()
     configure_logging()
@@ -37,7 +41,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             command_timeout=configuration.db_timeout_seconds,
         )
         app.state.db_pool = pool
-        log_event("application_started", version=configuration.version)
+        model = await load_model(configuration, model_loader)
+        app.state.model = model
+        log_event(
+            "application_started",
+            version=configuration.version,
+            model_version=model.info.version if model else None,
+        )
         try:
             yield
         finally:

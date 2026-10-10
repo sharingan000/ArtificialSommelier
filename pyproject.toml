@@ -26,7 +26,10 @@ ml = [
 web = [
     "asyncpg>=0.31.0",
     "fastapi>=0.141.1",
+    "mlflow-skinny>=3.17.0",
+    "pandas>=2.2",
     "pydantic-settings>=2.15.0",
+    "scikit-learn>=1.9.1",
     "uvicorn>=0.53.0",
 ]
 

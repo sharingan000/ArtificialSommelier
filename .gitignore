@@ -25,3 +25,4 @@ __pycache__/
 artifacts/coverage/
 artifacts/eda/
 mlruns/
+mlflow.db
