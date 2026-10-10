@@ -24,7 +24,7 @@ For the team: [short homework guide](docs/homework-guide.md).
 | Каталог | 7597 позиций из 21 магазина, собран |
 | Эталон для оценки извлечения признаков | 300 размеченных пар, сверен независимо |
 | Обучающий набор дескрипторов | 1200 размеченных пар, слепая сверка F1 0,932 |
-| Экстрактор вкусовых признаков | шесть вариантов в MLflow, лучший micro-F1 0,737 на эталоне |
+| Экстрактор вкусовых признаков | шесть вариантов в MLflow, лучший micro-F1 0,736 на эталоне (0,727 на CV) |
 | Подбор и ранжирование | не начат |
 | Web application | Operational endpoints and `POST /api/v1/process` with the registry model |
 | Containers | Application, PostgreSQL, MLflow server, its PostgreSQL and SeaweedFS in Compose |
@@ -218,7 +218,7 @@ Compose also starts the experiment tracking stack:
 | --- | --- | --- |
 | `mlflow` | Tracking Server, UI and Model Registry, MLflow 3.17.0 | [127.0.0.1:5000](http://127.0.0.1:5000) |
 | `mlflow-db` | Backend Store: PostgreSQL 17.11 for runs, parameters, metrics, datasets and the registry | not published |
-| `artifact-store` | Artifact Store: SeaweedFS 4.48 S3 bucket `mlflow-artifacts` | filer UI [127.0.0.1:8888](http://127.0.0.1:8888/buckets/mlflow-artifacts/) |
+| `artifact-store` | Artifact Store: SeaweedFS 4.48 S3 bucket `mlflow-artifacts` | not published: its API accepts unauthenticated writes |
 
 The server runs with `--serve-artifacts`: clients upload and download artifacts through
 `mlflow:5000` and never receive object store credentials. Clients therefore disable
@@ -226,9 +226,15 @@ presigned multipart downloads (`MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD=false`), 
 point them at the internal store address. `MLFLOW_DB_PASSWORD`, `ARTIFACT_STORE_ACCESS_KEY`
 and `ARTIFACT_STORE_SECRET_KEY` come from `.env`. MinIO is not used because its images are
 no longer distributed. The server runs one worker with the job subsystem disabled; with it
-enabled, background consumers exhausted the 1 GiB limit and restarted workers.
+enabled, background consumers exhausted the 1 GiB limit and restarted workers. The
+backend store URI, which contains the password, is passed as `MLFLOW_BACKEND_STORE_URI`
+rather than on the command line; `docker inspect` still shows it, which is acceptable only
+for a local stack. To list stored files directly:
+`docker compose exec -T artifact-store sh -c "echo 'fs.ls -l /buckets/mlflow-artifacts' | weed shell"`.
 
-Training runs on the host against the server:
+Training runs on the host against the server with Python 3.12 (pinned in `.python-version`,
+matching the image). Each run logs `cv_micro_f1` from 5-fold cross-validation inside train;
+choose the champion by it and keep the test metrics for the final estimate.
 
 ```text
 uv run --locked python -m src.training.eda --log
@@ -241,8 +247,10 @@ uv run --locked python -m src.training.register show
 The application reads `APP_MLFLOW_TRACKING_URI`, `APP_MODEL_NAME` and `APP_MODEL_ALIAS`.
 At startup it resolves the alias to a version and loads `models:/<name>/<version>` once in a
 worker thread, so the reported version is the one actually loaded. If the registry is
-unavailable or the alias does not exist, the service still starts, logs `model_load_failed`
-and `/api/v1/process` returns 503. Moving an alias takes effect after
+unavailable or the alias does not exist, the first attempt fails within seconds
+(`APP_MODEL_LOAD_TIMEOUT_SECONDS`, two MLflow HTTP retries), the service starts, logs
+`model_load_failed` and `/api/v1/process` returns 503. A background task retries every
+`APP_MODEL_RETRY_SECONDS` until the first success and then stops. Moving an alias takes effect after
 `docker compose restart app`. The model code (`src/ml`) and the descriptor vocabulary are
 copied into the image because the pyfunc model references them.
 
@@ -389,9 +397,9 @@ uv run --locked pytest -q
 uv run --locked pytest --run-integration -q
 ```
 
-The first command runs 118 tests without a database and explicitly skips 3 integration tests.
+The first command runs 122 tests without a database and explicitly skips 3 integration tests.
 Training tests use a temporary SQLite MLflow store and do not need the tracking server.
-The second runs all 121 tests against the development PostgreSQL configured through `.env`
+The second runs all 125 tests against the development PostgreSQL configured through `.env`
 and `APP_*`. Start PostgreSQL first; no separate Uvicorn process is required. Integration
 checks read the server version, reconnect after closing their own connection, verify failed
 password authentication and exhaust their own pool to check timeout and recovery. They do
@@ -401,7 +409,7 @@ For only the real database checks, use
 `uv run --locked pytest -m integration --run-integration --no-cov`. For one test while
 iterating, use `uv run --locked pytest tests/test_web.py -k timeout --no-cov`.
 
-Every full test run measures line and branch coverage for `src/web`, with a 90% minimum.
+Every full test run measures line and branch coverage for `src/web` and `src/ml`, with a 90% minimum.
 The verified result is 100%; this figure does not describe the data pipeline or scripts.
 Existing data tests still run. Coverage reports are ignored by Git and saved to:
 
@@ -451,7 +459,7 @@ docs/research/      обследование источников по чаю, �
 ## Что можно брать в работу прямо сейчас
 
 **Извлечение признаков.** Шесть вариантов сравнены в MLflow на эталоне. Лучший по micro-F1
-словарь с обработкой отрицаний (0,737); гибрид словаря и TF-IDF точнее (precision 0,69) и
+словарь с обработкой отрицаний (0,736); гибрид словаря и TF-IDF точнее (precision 0,73) и
 вдвое реже выдумывает дескрипторы на текстах без вкуса, но теряет полноту. Следующие шаги и
 причины описаны в [памятке](docs/homework-guide.md#дз-3-mlflow).
 
