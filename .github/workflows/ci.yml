@@ -69,7 +69,7 @@ jobs:
       - name: Run pre-commit checks
         run: uv run --locked pre-commit run --all-files
       - name: Check types
-        run: uv run --locked mypy src/web
+        run: uv run --locked mypy src/web src/ml
       - name: Run all tests with PostgreSQL
         run: uv run --locked pytest --run-integration -q
       - name: Upload coverage reports
@@ -107,29 +107,99 @@ jobs:
     timeout-minutes: 15
     env:
       APP_DB_PASSWORD: ci-only-password
+      MLFLOW_DB_PASSWORD: ci-only-mlflow-password
+      ARTIFACT_STORE_ACCESS_KEY: ci-only-access-key
+      ARTIFACT_STORE_SECRET_KEY: ci-only-secret-key
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Build and start services
-        run: docker compose up --build -d --wait --wait-timeout 90
-      - name: Check HTTP endpoints
+        run: docker compose up --build -d --wait --wait-timeout 180
+      - name: Check the service before a model is registered
         run: |
           python3 - <<'PY'
           import json
           import tomllib
+          import urllib.error
           import urllib.request
           from pathlib import Path
 
+          def call(path, payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              request = urllib.request.Request(
+                  f'http://127.0.0.1:8000{path}', data=data,
+                  headers={'Content-Type': 'application/json'},
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=10) as response:
+                      return response.status, json.load(response)
+              except urllib.error.HTTPError as error:
+                  return error.code, json.load(error)
+
           expected = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
-          for path in ('/healthz', '/api/v1/version', '/api/v1/health'):
-              with urllib.request.urlopen(f'http://127.0.0.1:8000{path}', timeout=10) as response:
-                  body = json.load(response)
-                  assert response.status == 200, body
-                  if path.endswith('/version'):
-                      assert body['version'] == expected, body
-                  else:
-                      assert body['status'] == 'ok', body
-                  print(path, body)
+          assert call('/healthz') == (200, {'status': 'ok'})
+          assert call('/api/v1/version') == (200, {'version': expected})
+          status, body = call('/api/v1/health')
+          assert status == 503 and body['components']['model']['error'] == 'not_loaded', body
+          assert body['components']['postgres']['status'] == 'ok', body
+          assert call('/api/v1/process', {'text': 'floral'})[0] == 503
+          with urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=10) as response:
+              assert response.status == 200
+          print('degraded mode verified', body)
+          PY
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9
+        with:
+          version: '0.12.16'
+          python-version: '3.12'
+          enable-cache: true
+      - name: Train and register a model through MLflow
+        run: |
+          uv sync --locked
+          uv run --locked python - <<'PY'
+          from pathlib import Path
+
+          from src.training.register import register
+          from src.training.train import run
+
+          version = register(run(Path('configs/experiments/dictionary_negation.yaml')), 'champion')
+          print('registered version', version.version)
+          PY
+      - name: Restart the application to load the champion model
+        run: |
+          docker compose restart app
+          docker compose up -d --wait --wait-timeout 120 app
+      - name: Check inference with the registered model
+        run: |
+          python3 - <<'PY'
+          import json
+          import time
+          import urllib.error
+          import urllib.request
+
+          deadline = time.monotonic() + 90
+          while True:
+              try:
+                  with urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=10):
+                      break
+              except urllib.error.HTTPError:
+                  if time.monotonic() > deadline:
+                      raise
+                  time.sleep(3)
+          request = urllib.request.Request(
+              'http://127.0.0.1:8000/api/v1/process',
+              data=json.dumps({'text': 'Sweet, floral and creamy, no bitterness.'}).encode(),
+              headers={'Content-Type': 'application/json'},
+          )
+          with urllib.request.urlopen(request, timeout=10) as response:
+              body = json.load(response)
+          assert body['model']['alias'] == 'champion' and body['model']['version'] == '1', body
+          names = {descriptor['name'] for descriptor in body['descriptors']}
+          assert {'sweet', 'floral', 'creamy'} <= names and 'bitter' not in names, body
+          with urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=10) as response:
+              health = json.load(response)
+          assert health['status'] == 'ok', health
+          print('/api/v1/process', body)
           PY
       - name: Show service logs
         if: failure()

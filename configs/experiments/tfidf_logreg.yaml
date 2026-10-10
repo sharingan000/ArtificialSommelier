@@ -1,0 +1,8 @@
+﻿run_name: tfidf-logreg
+model: linear
+description: Word unigram and bigram TF-IDF with one logistic regression per descriptor and a global threshold of 0.5.
+min_support: 15
+word_ngrams: [1, 2]
+regularisation: 4.0
+threshold_mode: global
+threshold: 0.5

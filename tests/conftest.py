@@ -1,5 +1,7 @@
 import os
+from unittest.mock import AsyncMock, MagicMock
 
+import asyncpg
 import pytest
 
 
@@ -25,3 +27,15 @@ def clean_app_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in os.environ:
         if name.startswith("APP_"):
             monkeypatch.delenv(name)
+
+
+@pytest.fixture
+def pool(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+    connection = AsyncMock()
+    connection.fetchval.return_value = "17.11"
+    pool = MagicMock()
+    pool.acquire.return_value.__aenter__ = AsyncMock(return_value=connection)
+    pool.acquire.return_value.__aexit__ = AsyncMock(return_value=False)
+    pool.close = AsyncMock()
+    monkeypatch.setattr(asyncpg, "create_pool", AsyncMock(return_value=pool))
+    return pool

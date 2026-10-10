@@ -10,7 +10,7 @@ class ComponentHealth(BaseModel):
     status: Literal["ok", "error"]
     version: str | None = None
     response_time_ms: float = Field(ge=0)
-    error: Literal["timeout", "unavailable"] | None = None
+    error: Literal["timeout", "unavailable", "not_loaded"] | None = None
 
 
 async def check_postgres(pool: asyncpg.Pool, timeout_seconds: float) -> ComponentHealth:
