@@ -7,14 +7,17 @@
 краткого обзора, [docs/project-context.md](docs/project-context.md) для подробностей и принятых
 решений.
 
-## Status as of 2026-10-10
+## Status as of 2026-10-22
 
 Homework 2 is complete: FastAPI application, PostgreSQL pool, operational endpoints, tests,
 Docker, Compose, pre-commit and a CI/CD pipeline that published version 0.1.0 to GHCR.
 Homework 3 is implemented on `feature/hw3-mlflow`: an MLflow tracking server with separate
 backend and artifact stores, an annotated training set, EDA, six tracked experiments, a
 Model Registry with aliases and `POST /api/v1/process` serving the `champion` model.
-Recommendation ranking is not implemented yet.
+Homework 4 is implemented on `feature/hw4-backpressure`: `POST /api/v1/tasks` queues
+descriptor tasks in a bounded RabbitMQ quorum queue, a separate FastStream worker scores them
+with the `champion` model and stores results in PostgreSQL, and a batch source slows down to
+the workers' throughput on broker refusals. Recommendation ranking is not implemented yet.
 
 For the team: [short homework guide](docs/homework-guide.md).
 
@@ -26,9 +29,10 @@ For the team: [short homework guide](docs/homework-guide.md).
 | Обучающий набор дескрипторов | 1200 размеченных пар, слепая сверка F1 0,932 |
 | Экстрактор вкусовых признаков | шесть вариантов в MLflow, лучший micro-F1 0,736 на эталоне (0,727 на CV) |
 | Подбор и ранжирование | не начат |
-| Web application | Operational endpoints and `POST /api/v1/process` with the registry model |
-| Containers | Application, PostgreSQL, MLflow server, its PostgreSQL and SeaweedFS in Compose |
-| CI/CD | Linux, Windows and Compose checks; the Compose job trains, registers and serves a model |
+| Web application | Operational endpoints, `POST /api/v1/tasks` and `GET /api/v1/tasks/{task_id}` |
+| Task pipeline | RabbitMQ 4.3 queue limit 100, prefetch 4, DLQ, FastStream worker, batch source; [experiment](#experiment) |
+| Containers | Application, worker, RabbitMQ, PostgreSQL, MLflow server, its PostgreSQL and SeaweedFS in Compose |
+| CI/CD | Linux, Windows and Compose checks; the Compose job queues a task, registers a model and waits for the worker's result |
 
 ## Быстрый старт
 
@@ -47,6 +51,89 @@ uv run python src/data/tea_catalog.py        # сборка каталога
 uv run python src/data/descriptor_eval.py    # сборка эталона из файлов разметки
 uv run python src/data/quality.py            # проверки, падают с кодом 1
 ```
+
+## Task queue and backpressure
+
+```text
+batch source, POST /api/v1/tasks
+  -> quorum queue descriptor-tasks (x-max-length 100, x-overflow reject-publish, x-delivery-limit 3)
+  -> FastStream worker (prefetch 4 = 4 inference threads, champion model from MLflow)
+  -> PostgreSQL descriptor_tasks; exhausted or invalid messages -> descriptor-tasks.dlq
+```
+
+The full reasoning, rejected alternatives, defence steps and answers to the course questions
+are in the [homework guide](docs/homework-guide.md#дз-4-противодавление-в-конвейере-задач)
+(Russian).
+
+- **Broker to worker.** `prefetch_count` equals the worker's thread pool, because every delivered
+  message starts processing at once: fewer leaves threads idle, more hides messages from the
+  queue limit and from other workers. Inference runs in the pool; the worker's `/health` answers
+  in 2-3 ms with four tasks in flight.
+- **Worker to source.** A full queue answers a publish with `basic.nack`. The batch source
+  publishes one task at a time with publisher confirms and retries a refused task after an
+  exponential, jittered delay (50 to 500 ms). Only one task is in flight, so tasks
+  never accumulate in its memory (input is read one parquet row group at a time; the catalogue
+  is a single group), and its rate follows the workers without a configured rate. A publish to
+  a deleted queue is returned by the broker and retried instead of being counted as delivered.
+- **System boundary.** The API cannot slow an external client down, so it sheds load: 503 with
+  `Retry-After = ready messages x inference delay / (consumers x threads)`, read from a passive
+  queue declaration. The pending row is inserted in the transaction that waits for the
+  confirmation and is rolled back on refusal.
+- **Reliability.** `AckPolicy.REJECT_ON_ERROR`, with `RejectMessage(requeue=True)` for retryable
+  failures. In RabbitMQ 4.3, `nack(requeue=True)` does not count towards a quorum queue's
+  delivery limit (one message was redelivered 931 times in 2 s), while `reject(requeue=True)`
+  does. Invalid payloads are rejected straight to the DLQ. Results are written with
+  `INSERT ... ON CONFLICT (task_id)`, so redelivery does not duplicate them. On SIGTERM the
+  worker finishes the messages it has taken before closing; a 400-task run stopped with SIGTERM
+  and another with SIGKILL both ended with 400 distinct results.
+
+### Experiment
+
+3600 catalogue descriptions, 4 threads, 0.2 s inference delay; one worker for 60 s, then
+`docker compose up -d --scale worker=2`. Produced by `scripts/backpressure_experiment.py`; raw
+series, latencies and summaries are in `artifacts/backpressure/`. Windows 11, Docker Desktop
+29.8, each service limited to 1 CPU and 512 MiB, RabbitMQ 4.3.5.
+
+![Queue depth, rates, memory and latency in three modes](artifacts/backpressure/backpressure_comparison.png)
+
+| Measure | Limit 100, prefetch 4 | No limit, prefetch 4 | No limit, unlimited prefetch |
+| --- | --- | --- | --- |
+| Source rate, tasks/s (1 worker -> 2) | 18.4 -> 37.6 | 352 until the file ended at 10 s | 352 until the file ended at 10 s |
+| Worker throughput, tasks/s | 18.5 -> 38.2 | 18.6 -> 38.4 | 19.7 -> 21.7 |
+| Peak ready / unacked | 101 / 8 | 3385 / 8 | 1362 / 2038 |
+| Task latency p50 / p95, s, 1 worker | 4.9 / 5.6 | 34 / 54 | 35 / 54 |
+| Task latency p50 / p95, s, 2 workers | 2.5 / 2.8 | 88 / 103 | 103 / 138 |
+| Worker memory, MiB | 175 | 175 | 221 |
+| Source memory, MiB | 92 | 93 | 93 |
+| API 503 / probes | 39 / 64 | 0 / 65 | 0 / 83 |
+| Seconds to the last result | 131 | 134 | 171 |
+| Stored results | 3600 | 3600 | 3600 |
+
+Conclusions:
+
+- With both limits, queue depth stays at the limit (a quorum queue accepts one message over it),
+  and in steady state the source rate matches the workers' throughput: 18.4 vs 18.5 tasks/s with
+  one worker and 37.6 vs 38.2 with two. The second worker doubled the source rate without any
+  change to the source.
+- The queue limit bounds latency to one pass through the queue (100 tasks at 20/s is 5 s).
+  Without it the source empties the file in 10 s, latency grows linearly to two minutes, and the
+  API keeps accepting tasks it cannot finish in time.
+- Unlimited prefetch moves the backlog into the first worker: unacked settled at exactly 2000,
+  which appears to be RabbitMQ's cap for unlimited prefetch on quorum queues. The second worker
+  only got the remaining ready messages and then idled (throughput 20 -> 22 instead of 38), the run took 171 s
+  instead of 131, the first worker used 46 MiB more memory, and `reject-publish` could never fire
+  because no message stayed ready.
+- RabbitMQ memory hardly differs between modes at this volume because quorum queues keep message
+  bodies on disk; the same saw-tooth appears on an idle broker, so it is not caused by the load.
+  Larger runs were not measured.
+- The source uses 92-93 MiB in every mode: it holds one task at a time.
+
+Throughput is counted from `finished_at` in PostgreSQL and the source rate from the source's
+own progress log, both as 5-second moving averages. The Management API refreshes its rates every
+5 s and sometimes skips an update (a zero followed by a doubled value), so it is used only for
+queue depth, which therefore moves in 5-second steps. A single second of the source rate is
+bursty in the bounded mode: after a few refusals in a row the backoff grows to 0.2-0.4 s, and
+the source catches up in the next seconds while the queue stays nearly full.
 
 ## Application logs
 
@@ -244,14 +331,14 @@ uv run --locked python -m src.training.register alias champion <version>
 uv run --locked python -m src.training.register show
 ```
 
-The application reads `APP_MLFLOW_TRACKING_URI`, `APP_MODEL_NAME` and `APP_MODEL_ALIAS`.
+The worker reads `APP_MLFLOW_TRACKING_URI`, `APP_MODEL_NAME` and `APP_MODEL_ALIAS`.
 At startup it resolves the alias to a version and loads `models:/<name>/<version>` once in a
-worker thread, so the reported version is the one actually loaded. If the registry is
-unavailable or the alias does not exist, the first attempt fails within seconds
-(`APP_MODEL_LOAD_TIMEOUT_SECONDS`, two MLflow HTTP retries), the service starts, logs
-`model_load_failed` and `/api/v1/process` returns 503. A background task retries every
-`APP_MODEL_RETRY_SECONDS` until the first success and then stops. Moving an alias takes effect after
-`docker compose restart app`. The model code (`src/ml`) and the descriptor vocabulary are
+thread, so the reported version is the one actually loaded. If the registry is unavailable or
+the alias does not exist, an attempt fails within seconds (`APP_MODEL_LOAD_TIMEOUT_SECONDS`, two
+MLflow HTTP retries), the worker logs `model_load_failed` and retries every
+`APP_MODEL_RETRY_SECONDS`. It subscribes to the task queue only after the first success, so
+tasks wait in the queue instead of failing. Moving an alias takes effect after
+`docker compose restart worker`. The model code (`src/ml`) and the descriptor vocabulary are
 copied into the image because the pyfunc model references them.
 
 ## Run the web application
@@ -288,6 +375,16 @@ Settings are loaded from the repository's `.env`, with environment variables tak
 | `APP_DB_PASSWORD` | required | Database password, masked in settings representations |
 | `APP_DB_POOL_SIZE` | `5` | Maximum number of connections per application process |
 | `APP_DB_TIMEOUT_SECONDS` | `5` | Positive deadline for acquiring a connection and checking the database |
+| `APP_RABBITMQ_URL` | `amqp://guest:guest@localhost:5672/` | Broker address with credentials, masked in representations |
+| `APP_TASK_QUEUE` | `descriptor-tasks` | Task queue name; its DLQ is `<name>.dlq` |
+| `APP_QUEUE_MAX_LENGTH` | `100` | Ready messages accepted before publishes are refused; `0` disables the limit |
+| `APP_DELIVERY_LIMIT` | `3` | Failed redeliveries before a message is dead-lettered |
+| `APP_WORKER_CONCURRENCY` | `4` | Inference threads per worker |
+| `APP_WORKER_PREFETCH` | concurrency | Unacknowledged messages per worker; `0` is unlimited |
+| `APP_INFERENCE_DELAY_SECONDS` | `0.2` | Configured inference cost, also used for `Retry-After` |
+| `APP_PUBLISH_TIMEOUT_SECONDS` | `2` | Deadline for connecting and for a publisher confirmation |
+| `APP_RETRY_DELAY_SECONDS` | `1` | Pause before a failed message is returned to the queue |
+| `APP_GRACEFUL_TIMEOUT_SECONDS` | `20` | Time the worker waits for taken messages on shutdown |
 
 Invalid settings fail at startup. Settings are read when `create_app()` runs and stored
 on `app.state.settings`. Changing `.env` requires restarting the server. Local and image
@@ -379,12 +476,17 @@ on Windows in this project. macOS startup has been verified locally.
   external runtime dependency. This query checks connectivity and SQL execution, not
   catalogue contents, schema completeness or write permissions.
 
-- `POST /api/v1/process` takes `{"text": "..."}` (1 to 5000 characters after trimming) and
-  returns descriptors sorted by score together with the model name, alias, registry version
-  and run ID. It returns 503 when no model is loaded or inference exceeds
-  `APP_INFERENCE_TIMEOUT_SECONDS`, and 422 for invalid input.
-- When `APP_MLFLOW_TRACKING_URI` is set, `/api/v1/health` also reports a `model` component:
-  one probe inference with its time, or `not_loaded` / `timeout` with HTTP 503.
+- `POST /api/v1/tasks` takes `{"text": "..."}` (1 to 5000 characters after trimming), records
+  a pending task and publishes it with publisher confirms in one database transaction. It
+  returns 202 with `task_id` and a `Location` header. When the queue is full it returns 503
+  `queue_full` at once with a computed `Retry-After` and rolls the pending row back; it
+  returns 503 `queue_unavailable` or `database_unavailable` when a dependency is down and 422
+  for invalid input.
+- `GET /api/v1/tasks/{task_id}` returns the status (`pending` or `done`), descriptors sorted by
+  score, the registry version that produced them and timestamps; 404 for an unknown task.
+- `/api/v1/health` also reports a `rabbitmq` component (broker connection) with HTTP 503 when
+  the broker is unreachable. The worker answers `GET /health` on its own port with the number
+  of tasks in flight and the loaded model version.
 
 The pool opens connections on demand, so a database outage does not prevent application
 startup. It closes on application shutdown. Subsequent probes reconnect after PostgreSQL
@@ -397,20 +499,23 @@ uv run --locked pytest -q
 uv run --locked pytest --run-integration -q
 ```
 
-The first command runs 122 tests without a database and explicitly skips 3 integration tests.
-Training tests use a temporary SQLite MLflow store and do not need the tracking server.
-The second runs all 125 tests against the development PostgreSQL configured through `.env`
-and `APP_*`. Start PostgreSQL first; no separate Uvicorn process is required. Integration
+The first command runs 143 tests without a database or Docker and explicitly skips 7
+integration tests. Training tests use a temporary SQLite MLflow store and do not need the
+tracking server. The second runs all 150 tests: against the development PostgreSQL configured
+through `.env` and `APP_*`, and against RabbitMQ 4.3.5 started by Testcontainers, so Docker must
+be running. Start PostgreSQL first; no separate Uvicorn process is required. On Windows with a
+non-ASCII user name, set `PYTHONUTF8=1` so that docker-py can read the Docker context files. Integration
 checks read the server version, reconnect after closing their own connection, verify failed
 password authentication and exhaust their own pool to check timeout and recovery. They do
-not change application tables or restart PostgreSQL. Use a local development database.
+not restart PostgreSQL. The task storage test creates `descriptor_tasks` if it is missing
+and deletes the rows it inserts. Use a local development database.
 
 For only the real database checks, use
 `uv run --locked pytest -m integration --run-integration --no-cov`. For one test while
 iterating, use `uv run --locked pytest tests/test_web.py -k timeout --no-cov`.
 
-Every full test run measures line and branch coverage for `src/web` and `src/ml`, with a 90% minimum.
-The verified result is 100%; this figure does not describe the data pipeline or scripts.
+Every full test run measures line and branch coverage for `src/web`, `src/ml` and `src/pipeline`,
+with a 90% minimum. The verified result is 92% without and 97% with integration tests; this figure does not describe the data pipeline or scripts.
 Existing data tests still run. Coverage reports are ignored by Git and saved to:
 
 - `artifacts/coverage/html/index.html` for inspection in a browser;
@@ -435,7 +540,8 @@ data/raw/           сырые выгрузки, 91 МБ, вне git, воспр
 src/data/           сборка каталога, проверки качества, выборки разметки, канонизация терминов
 src/ml/             descriptor extractors and the pyfunc wrapper shared with the service
 src/training/       EDA, MLflow datasets, experiments, metrics and registry commands
-src/web/            FastAPI application, settings, routes, health probes and model loading
+src/web/            FastAPI application, settings, routes and health probes
+src/pipeline/       queue topology, task storage, model loading, FastStream worker, batch source
 configs/experiments/ one YAML file per tracked experiment
 docker/mlflow/      MLflow server image with PostgreSQL and S3 clients
 scripts/            выгрузка магазинов, сбор Steepster, загрузка готовых наборов

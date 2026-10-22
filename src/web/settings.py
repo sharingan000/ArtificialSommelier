@@ -18,6 +18,7 @@ class Settings(BaseSettings):
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
         hide_input_in_errors=True,
+        extra="ignore",
     )
 
     version: str = Field(default_factory=project_version, min_length=1)
@@ -33,4 +34,17 @@ class Settings(BaseSettings):
     model_alias: str = Field(default="champion", min_length=1)
     model_load_timeout_seconds: float = Field(default=30.0, gt=0, allow_inf_nan=False)
     model_retry_seconds: float = Field(default=15.0, gt=0, allow_inf_nan=False)
-    inference_timeout_seconds: float = Field(default=5.0, gt=0, allow_inf_nan=False)
+    rabbitmq_url: SecretStr = Field(default=SecretStr("amqp://guest:guest@localhost:5672/"))
+    task_queue: str = Field(default="descriptor-tasks", min_length=1)
+    queue_max_length: int = Field(default=100, ge=0)
+    delivery_limit: int = Field(default=3, ge=0)
+    worker_concurrency: int = Field(default=4, ge=1)
+    worker_prefetch: int | None = Field(default=None, ge=0)
+    inference_delay_seconds: float = Field(default=0.2, ge=0, allow_inf_nan=False)
+    publish_timeout_seconds: float = Field(default=2.0, gt=0, allow_inf_nan=False)
+    retry_delay_seconds: float = Field(default=1.0, ge=0, allow_inf_nan=False)
+    graceful_timeout_seconds: float = Field(default=20.0, gt=0, allow_inf_nan=False)
+
+    @property
+    def prefetch_count(self) -> int:
+        return self.worker_concurrency if self.worker_prefetch is None else self.worker_prefetch

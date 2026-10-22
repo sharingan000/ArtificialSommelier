@@ -16,6 +16,7 @@ COPY pyproject.toml ./
 COPY src/__init__.py ./src/__init__.py
 COPY src/web ./src/web
 COPY src/ml ./src/ml
+COPY src/pipeline ./src/pipeline
 COPY src/data/__init__.py src/data/descriptor_vocab.py ./src/data/
 USER 10001:10001
 EXPOSE 8000

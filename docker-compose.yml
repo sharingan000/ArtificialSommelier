@@ -1,15 +1,52 @@
+x-pipeline-environment: &pipeline-environment
+  APP_DB_HOST: db
+  APP_DB_PORT: "5432"
+  APP_DB_NAME: ${APP_DB_NAME:-sommelier}
+  APP_DB_USER: ${APP_DB_USER:-sommelier}
+  APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+  APP_DB_POOL_SIZE: ${APP_DB_POOL_SIZE:-5}
+  APP_DB_TIMEOUT_SECONDS: ${APP_DB_TIMEOUT_SECONDS:-5}
+  APP_RABBITMQ_URL: amqp://sommelier:${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}@rabbitmq:5672/
+  APP_TASK_QUEUE: ${APP_TASK_QUEUE:-descriptor-tasks}
+  APP_QUEUE_MAX_LENGTH: ${APP_QUEUE_MAX_LENGTH:-100}
+  APP_WORKER_CONCURRENCY: ${APP_WORKER_CONCURRENCY:-4}
+  APP_INFERENCE_DELAY_SECONDS: ${APP_INFERENCE_DELAY_SECONDS:-0.2}
+
 services:
   app:
     build: .
     image: artificial-sommelier:local
     environment:
-      APP_DB_HOST: db
-      APP_DB_PORT: "5432"
-      APP_DB_NAME: ${APP_DB_NAME:-sommelier}
-      APP_DB_USER: ${APP_DB_USER:-sommelier}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
-      APP_DB_POOL_SIZE: ${APP_DB_POOL_SIZE:-5}
-      APP_DB_TIMEOUT_SECONDS: ${APP_DB_TIMEOUT_SECONDS:-5}
+      <<: *pipeline-environment
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - backend
+    cpus: 1.0
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  worker:
+    build: .
+    image: artificial-sommelier:local
+    command:
+      - uvicorn
+      - src.pipeline.worker:create_worker
+      - --factory
+      - --host=0.0.0.0
+      - --port=8001
+      - --no-access-log
+    environment:
+      <<: *pipeline-environment
+      APP_WORKER_PREFETCH: ${APP_WORKER_PREFETCH:-${APP_WORKER_CONCURRENCY:-4}}
       APP_MLFLOW_TRACKING_URI: http://mlflow:5000
       APP_MODEL_NAME: ${APP_MODEL_NAME:-tea-descriptor-extractor}
       APP_MODEL_ALIAS: ${APP_MODEL_ALIAS:-champion}
@@ -18,14 +55,46 @@ services:
       MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"
       MLFLOW_HTTP_REQUEST_TIMEOUT: "10"
     ports:
-      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+      - "127.0.0.1:8101-8104:8001"
     depends_on:
       db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       mlflow:
         condition: service_healthy
     networks:
       - backend
+    healthcheck:
+      disable: true
+    restart: on-failure
+    stop_grace_period: 30s
+    cpus: 1.0
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  rabbitmq:
+    image: rabbitmq:4.3.5-management-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: sommelier
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
     cpus: 1.0
     mem_limit: 512m
     logging:
@@ -157,5 +226,6 @@ networks:
 
 volumes:
   postgres_data:
+  rabbitmq_data:
   mlflow_db_data:
   artifact_store_data:

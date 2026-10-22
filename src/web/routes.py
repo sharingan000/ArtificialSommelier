@@ -1,15 +1,31 @@
 import logging
-from time import perf_counter
-from typing import Annotated, Literal, cast
+from datetime import UTC, datetime
+from functools import partial
+from typing import Literal, cast
+from uuid import UUID, uuid4
 
 import asyncpg
 from fastapi import APIRouter, HTTPException, Request, Response, status
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel
 
-from src.web.health import ComponentHealth, check_postgres
+from src.pipeline.broker import (
+    QueueFullError,
+    QueueUnavailableError,
+    TaskMessage,
+    TaskQueue,
+    TaskText,
+)
+from src.pipeline.storage import TaskStore
+from src.web.health import ComponentHealth, check_broker, check_postgres
 from src.web.logging import log_event
-from src.web.model import LoadedModel, ModelInfo, check_model, predict
 from src.web.settings import Settings
+
+DATABASE_ERRORS: tuple[type[Exception], ...] = (
+    OSError,
+    TimeoutError,
+    asyncpg.PostgresError,
+    asyncpg.InterfaceError,
+)
 
 router = APIRouter()
 
@@ -27,8 +43,13 @@ class HealthResponse(BaseModel):
     components: dict[str, ComponentHealth]
 
 
-class ProcessRequest(BaseModel):
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
+class TaskRequest(BaseModel):
+    text: TaskText
+
+
+class TaskAccepted(BaseModel):
+    task_id: UUID
+    status: Literal["pending"] = "pending"
 
 
 class Descriptor(BaseModel):
@@ -36,9 +57,13 @@ class Descriptor(BaseModel):
     score: float
 
 
-class ProcessResponse(BaseModel):
-    descriptors: list[Descriptor]
-    model: ModelInfo
+class TaskResponse(BaseModel):
+    task_id: UUID
+    status: Literal["pending", "done"]
+    descriptors: list[Descriptor] | None
+    model_version: str | None
+    submitted_at: datetime
+    finished_at: datetime | None
 
 
 @router.get("/healthz", tags=["Operations"])
@@ -62,11 +87,10 @@ async def version(request: Request, response: Response) -> VersionResponse:
 async def health(request: Request, response: Response) -> HealthResponse:
     settings = cast(Settings, request.app.state.settings)
     pool = cast(asyncpg.Pool, request.app.state.db_pool)
-    components = {"postgres": await check_postgres(pool, settings.db_timeout_seconds)}
-    if settings.mlflow_tracking_uri is not None:
-        components["model"] = await check_model(
-            request.app.state.model, settings.inference_timeout_seconds
-        )
+    components = {
+        "postgres": await check_postgres(pool, settings.db_timeout_seconds),
+        "rabbitmq": await check_broker(cast(TaskQueue, request.app.state.task_queue)),
+    }
     for name, component in components.items():
         log_event(
             f"{name}_health",
@@ -82,30 +106,77 @@ async def health(request: Request, response: Response) -> HealthResponse:
 
 
 @router.post(
-    "/api/v1/process",
-    tags=["Inference"],
-    responses={status.HTTP_503_SERVICE_UNAVAILABLE: {"description": "Model is not loaded"}},
+    "/api/v1/tasks",
+    tags=["Tasks"],
+    status_code=status.HTTP_202_ACCEPTED,
+    responses={
+        status.HTTP_503_SERVICE_UNAVAILABLE: {
+            "description": "Queue is full (with Retry-After), or the broker or database is down"
+        }
+    },
 )
-async def process(payload: ProcessRequest, request: Request) -> ProcessResponse:
-    settings = cast(Settings, request.app.state.settings)
-    model = cast(LoadedModel | None, request.app.state.model)
-    if model is None:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="model_unavailable")
-    started = perf_counter()
-    try:
-        scores = await predict(model, payload.text, settings.inference_timeout_seconds)
-    except TimeoutError as error:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "inference_timeout") from error
-    descriptors = [
-        Descriptor(name=name, score=score)
-        for name, score in sorted(scores.items(), key=lambda item: (-item[1], item[0]))
-    ]
-    log_event(
-        "model_inference",
-        request_id=request.state.request_id,
-        model_version=model.info.version,
-        descriptors=len(descriptors),
-        text_chars=len(payload.text),
-        duration_ms=round((perf_counter() - started) * 1000, 3),
+async def submit_task(payload: TaskRequest, request: Request, response: Response) -> TaskAccepted:
+    """Queue a description for scoring, or shed it at once when the queue is full.
+
+    Args:
+        payload: TaskRequest - description text
+        request: Request - access to the task store and the queue
+        response: Response - receives the Location of the new task
+
+    Return:
+        TaskAccepted: identifier to poll at /api/v1/tasks/{task_id}
+    """
+    store = cast(TaskStore, request.app.state.task_store)
+    queue = cast(TaskQueue, request.app.state.task_queue)
+    task = TaskMessage(
+        task_id=uuid4(), origin="api", text=payload.text, submitted_at=datetime.now(UTC)
     )
-    return ProcessResponse(descriptors=descriptors, model=model.info)
+    try:
+        await store.submit(task, partial(queue.publish, task))
+    except QueueFullError as error:
+        retry_after = await queue.retry_after_seconds()
+        log_event(
+            "task_shed",
+            level=logging.WARNING,
+            request_id=request.state.request_id,
+            retry_after_seconds=retry_after,
+        )
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="queue_full",
+            headers={"Retry-After": str(retry_after)},
+        ) from error
+    except QueueUnavailableError as error:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "queue_unavailable") from error
+    except DATABASE_ERRORS as error:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "database_unavailable") from error
+    response.headers["Location"] = f"/api/v1/tasks/{task.task_id}"
+    log_event("task_submitted", request_id=request.state.request_id, task_id=str(task.task_id))
+    return TaskAccepted(task_id=task.task_id)
+
+
+@router.get(
+    "/api/v1/tasks/{task_id}",
+    tags=["Tasks"],
+    responses={
+        status.HTTP_404_NOT_FOUND: {"description": "Unknown task"},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"description": "Database is unavailable"},
+    },
+)
+async def get_task(task_id: UUID, request: Request) -> TaskResponse:
+    store = cast(TaskStore, request.app.state.task_store)
+    try:
+        record = await store.find(task_id)
+    except DATABASE_ERRORS as error:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "database_unavailable") from error
+    if record is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "task_not_found")
+    descriptors = None
+    if record.descriptors is not None:
+        descriptors = [
+            Descriptor(name=name, score=score)
+            for name, score in sorted(
+                record.descriptors.items(), key=lambda item: (-item[1], item[0])
+            )
+        ]
+    return TaskResponse(**{**record.model_dump(), "descriptors": descriptors})

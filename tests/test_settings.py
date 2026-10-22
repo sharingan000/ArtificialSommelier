@@ -67,3 +67,12 @@ def test_invalid_settings_are_rejected(field: str, value: object) -> None:
     values: dict[str, object] = {"db_password": SecretStr("test-password"), field: value}
     with pytest.raises(ValidationError, match=field):
         Settings(_env_file=None, **values)
+
+
+def test_dotenv_keys_of_other_services_are_ignored(tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "APP_DB_PASSWORD=file-password\nMLFLOW_DB_PASSWORD=other\nRABBITMQ_PASSWORD=broker\n",
+        encoding="utf-8",
+    )
+    assert Settings(_env_file=env_file).db_password.get_secret_value() == "file-password"

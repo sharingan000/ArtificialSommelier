@@ -1,0 +1,11 @@
+{"timestamp": "2026-10-22T18:16:06.682781+00:00", "level": "INFO", "event": "source_started", "batch_id": "prefetch-only-1792692963", "queue": "experiment-prefetch-only"}
+{"timestamp": "2026-10-22T18:16:07.686767+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 1.0, "published": 404, "rejected": 0, "unavailable": 0, "publish_rate": 404.0}
+{"timestamp": "2026-10-22T18:16:08.685172+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 2.0, "published": 657, "rejected": 0, "unavailable": 0, "publish_rate": 253.0}
+{"timestamp": "2026-10-22T18:16:09.684918+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 3.0, "published": 1082, "rejected": 0, "unavailable": 0, "publish_rate": 425.0}
+{"timestamp": "2026-10-22T18:16:10.684705+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 4.0, "published": 1531, "rejected": 0, "unavailable": 0, "publish_rate": 449.0}
+{"timestamp": "2026-10-22T18:16:11.686027+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 5.0, "published": 1981, "rejected": 0, "unavailable": 0, "publish_rate": 450.0}
+{"timestamp": "2026-10-22T18:16:12.686569+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 6.0, "published": 2430, "rejected": 0, "unavailable": 0, "publish_rate": 449.0}
+{"timestamp": "2026-10-22T18:16:13.685830+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 7.0, "published": 2863, "rejected": 0, "unavailable": 0, "publish_rate": 433.0}
+{"timestamp": "2026-10-22T18:16:14.685992+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 8.0, "published": 3126, "rejected": 0, "unavailable": 0, "publish_rate": 263.0}
+{"timestamp": "2026-10-22T18:16:15.685099+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 9.0, "published": 3572, "rejected": 0, "unavailable": 0, "publish_rate": 446.0}
+{"timestamp": "2026-10-22T18:16:15.751012+00:00", "level": "INFO", "event": "source_finished", "batch_id": "prefetch-only-1792692963", "published": 3600, "rejected": 0, "unavailable": 0}

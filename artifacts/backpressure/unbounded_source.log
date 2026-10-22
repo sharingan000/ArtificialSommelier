@@ -1,0 +1,10 @@
+{"timestamp": "2026-10-22T18:18:39.410819+00:00", "level": "INFO", "event": "source_started", "batch_id": "unbounded-1792693115", "queue": "experiment-unbounded"}
+{"timestamp": "2026-10-22T18:18:40.404722+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 1.0, "published": 404, "rejected": 0, "unavailable": 0, "publish_rate": 404.0}
+{"timestamp": "2026-10-22T18:18:41.403632+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 2.0, "published": 841, "rejected": 0, "unavailable": 0, "publish_rate": 437.0}
+{"timestamp": "2026-10-22T18:18:42.403696+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 3.0, "published": 1270, "rejected": 0, "unavailable": 0, "publish_rate": 429.0}
+{"timestamp": "2026-10-22T18:18:43.403831+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 4.0, "published": 1697, "rejected": 0, "unavailable": 0, "publish_rate": 427.0}
+{"timestamp": "2026-10-22T18:18:44.404041+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 5.0, "published": 1964, "rejected": 0, "unavailable": 0, "publish_rate": 267.0}
+{"timestamp": "2026-10-22T18:18:45.404616+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 6.0, "published": 2402, "rejected": 0, "unavailable": 0, "publish_rate": 438.0}
+{"timestamp": "2026-10-22T18:18:46.404178+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 7.0, "published": 2811, "rejected": 0, "unavailable": 0, "publish_rate": 409.0}
+{"timestamp": "2026-10-22T18:18:47.403983+00:00", "level": "INFO", "event": "source_progress", "elapsed_seconds": 8.0, "published": 3257, "rejected": 0, "unavailable": 0, "publish_rate": 446.0}
+{"timestamp": "2026-10-22T18:18:48.164719+00:00", "level": "INFO", "event": "source_finished", "batch_id": "unbounded-1792693115", "published": 3600, "rejected": 0, "unavailable": 0}

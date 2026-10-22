@@ -9,13 +9,9 @@ from typing import Protocol
 import mlflow
 from mlflow import MlflowClient, pyfunc
 from pydantic import BaseModel
-from starlette.datastructures import State
 
-from src.web.health import ComponentHealth
 from src.web.logging import log_event
 from src.web.settings import Settings
-
-PROBE_TEXT: str = "Sweet and floral with a smooth, lingering finish."
 
 
 class ModelInfo(BaseModel):
@@ -66,10 +62,8 @@ def load_from_registry(settings: Settings) -> LoadedModel:
     return LoadedModel(info=info, predictor=model)
 
 
-async def load_model(
-    settings: Settings, loader: ModelLoader, attempt: int = 1
-) -> LoadedModel | None:
-    """Try to load the serving model without letting a failure stop the service.
+async def load_model(settings: Settings, loader: ModelLoader, attempt: int) -> LoadedModel | None:
+    """Try to load the serving model once, reporting a failure instead of raising it.
 
     Args:
         settings: Settings - model coordinates and load timeout
@@ -77,10 +71,8 @@ async def load_model(
         attempt: int - attempt number reported in the logs
 
     Return:
-        LoadedModel | None: the model, or None when it is not configured or failed to load
+        LoadedModel | None: the model, or None when this attempt failed
     """
-    if settings.mlflow_tracking_uri is None:
-        return None
     started = perf_counter()
     coordinates = {
         "model_name": settings.model_name,
@@ -110,51 +102,21 @@ async def load_model(
     return loaded
 
 
-async def keep_loading(state: State, settings: Settings, loader: ModelLoader) -> None:
-    """Retry a failed startup load until the first success, then stop for good.
+async def load_until_ready(settings: Settings, loader: ModelLoader) -> LoadedModel:
+    """Retry the load until the first success; nothing reloads the model afterwards.
 
-    The model is still loaded once per process: after a success nothing reloads it,
-    so a moved alias takes effect only after a restart.
+    The worker consumes no messages before this returns, so a missing registry or
+    alias delays processing instead of failing tasks.
 
     Args:
-        state: State - application state whose `model` is filled on success
         settings: Settings - model coordinates and retry interval
         loader: ModelLoader - blocking function that fetches the model
-    """
-    attempt = 1
-    while state.model is None:
-        await asyncio.sleep(settings.model_retry_seconds)
-        attempt += 1
-        state.model = await load_model(settings, loader, attempt)
-
-
-async def predict(model: LoadedModel, text: str, timeout_seconds: float) -> dict[str, float]:
-    async with asyncio.timeout(timeout_seconds):
-        predictions = await asyncio.to_thread(model.predictor.predict, [text])
-    return predictions[0]
-
-
-async def check_model(model: LoadedModel | None, timeout_seconds: float) -> ComponentHealth:
-    """Run one probe inference so the health check covers the model end to end.
-
-    Args:
-        model: LoadedModel | None - the serving model, if loaded
-        timeout_seconds: float - deadline for the probe
 
     Return:
-        ComponentHealth: registry version and probe time, or a public failure category
+        LoadedModel: the model used for the whole life of the process
     """
-    if model is None:
-        return ComponentHealth(status="error", response_time_ms=0.0, error="not_loaded")
-    started = perf_counter()
-    timed_out = False
-    try:
-        await predict(model, PROBE_TEXT, timeout_seconds)
-    except TimeoutError:
-        timed_out = True
-    return ComponentHealth(
-        status="error" if timed_out else "ok",
-        version=None if timed_out else model.info.version,
-        response_time_ms=round((perf_counter() - started) * 1000, 3),
-        error="timeout" if timed_out else None,
-    )
+    attempt = 1
+    while (model := await load_model(settings, loader, attempt)) is None:
+        await asyncio.sleep(settings.model_retry_seconds)
+        attempt += 1
+    return model

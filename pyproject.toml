@@ -1,6 +1,6 @@
 [project]
 name = "artificial-sommelier"
-version = "0.2.0"
+version = "0.3.0"
 description = "Drink recommendation service built over a curated flavour catalogue"
 requires-python = ">=3.12"
 dependencies = [
@@ -17,6 +17,8 @@ dev = [
     "httpx2>=2.13.1",
     "pre-commit>=4.6.2",
     "pre-commit-hooks>=6.0.0",
+    "testcontainers[rabbitmq]>=4.15.0",
+    "psutil>=7.2.2",
 ]
 ml = [
     "matplotlib>=3.11.2",
@@ -26,6 +28,7 @@ ml = [
 web = [
     "asyncpg>=0.31.0",
     "fastapi>=0.141.1",
+    "faststream[rabbit]>=0.7.7",
     "mlflow-skinny>=3.17.0",
     "pandas>=2.2",
     "pydantic-settings>=2.15.0",
@@ -55,8 +58,8 @@ disallow_subclassing_any = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --cov=src.web --cov=src.ml --cov-branch --cov-report=term-missing --cov-report=html --cov-report=xml"
-markers = ["integration: requires a running PostgreSQL instance; enable with --run-integration"]
+addopts = "--strict-markers --cov=src.web --cov=src.ml --cov=src.pipeline --cov-branch --cov-report=term-missing --cov-report=html --cov-report=xml"
+markers = ["integration: requires PostgreSQL from APP_* settings or Docker for Testcontainers; enable with --run-integration"]
 
 [tool.coverage.run]
 data_file = "artifacts/coverage/.coverage"

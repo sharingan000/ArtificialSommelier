@@ -1,69 +1,62 @@
-import asyncio
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager, suppress
+from contextlib import asynccontextmanager
 
 import asyncpg
 from fastapi import FastAPI
 
+from src.pipeline.broker import QueueUnavailableError, RabbitTaskQueue, TaskQueue
+from src.pipeline.storage import TaskStore, close_pool, create_pool
 from src.web.logging import RequestLoggingMiddleware, configure_logging, log_event
-from src.web.model import ModelLoader, keep_loading, load_from_registry, load_model
-from src.web.routes import router
+from src.web.routes import DATABASE_ERRORS, router
 from src.web.settings import Settings
 
 
-def create_app(
-    settings: Settings | None = None, model_loader: ModelLoader = load_from_registry
-) -> FastAPI:
-    """Build the API with a lazy connection pool and a model loaded once by its lifespan.
+async def start_dependencies(store: TaskStore, queue: TaskQueue) -> None:
+    """Prepare the task table and the broker connection without requiring either.
+
+    Args:
+        store: TaskStore - task storage whose schema is created if missing
+        queue: TaskQueue - broker connection; a failed start is retried on the next publish
+    """
+    try:
+        await store.ensure_schema()
+    except DATABASE_ERRORS as error:
+        log_event("schema_init_failed", level=logging.WARNING, error_type=type(error).__name__)
+    try:
+        await queue.start()
+    except QueueUnavailableError:
+        log_event("broker_connect_failed", level=logging.WARNING)
+
+
+def create_app(settings: Settings | None = None, task_queue: TaskQueue | None = None) -> FastAPI:
+    """Build the API with lazy connections to PostgreSQL and RabbitMQ.
 
     Args:
         settings: Settings | None - explicit configuration or settings loaded from the environment
-        model_loader: ModelLoader - blocking function that fetches the serving model
+        task_queue: TaskQueue | None - publisher of tasks; RabbitMQ when omitted
 
     Return:
-        FastAPI: application that starts without requiring the database or the model
+        FastAPI: application that starts without requiring the database or the broker
     """
     configuration = settings if settings is not None else Settings()
+    queue = task_queue if task_queue is not None else RabbitTaskQueue(configuration)
     configure_logging()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        pool = await asyncpg.create_pool(
-            host=configuration.db_host,
-            port=configuration.db_port,
-            database=configuration.db_name,
-            user=configuration.db_user,
-            password=configuration.db_password.get_secret_value(),
-            min_size=0,
-            max_size=configuration.db_pool_size,
-            timeout=configuration.db_timeout_seconds,
-            command_timeout=configuration.db_timeout_seconds,
-        )
+        pool: asyncpg.Pool = await create_pool(configuration)
+        store = TaskStore(pool, configuration.db_timeout_seconds)
         app.state.db_pool = pool
-        model = await load_model(configuration, model_loader)
-        app.state.model = model
-        retry: asyncio.Task[None] | None = None
-        if model is None and configuration.mlflow_tracking_uri is not None:
-            retry = asyncio.create_task(keep_loading(app.state, configuration, model_loader))
-        log_event(
-            "application_started",
-            version=configuration.version,
-            model_version=model.info.version if model else None,
-        )
+        app.state.task_store = store
+        app.state.task_queue = queue
+        await start_dependencies(store, queue)
+        log_event("application_started", version=configuration.version)
         try:
             yield
         finally:
-            if retry is not None:
-                retry.cancel()
-                with suppress(asyncio.CancelledError):
-                    await retry
-            try:
-                async with asyncio.timeout(configuration.db_timeout_seconds):
-                    await pool.close()
-            except TimeoutError:
-                pool.terminate()
-                log_event("database_pool_terminated", level=logging.WARNING)
+            await queue.stop()
+            await close_pool(pool, configuration.db_timeout_seconds)
             log_event("application_stopped", version=configuration.version)
 
     app = FastAPI(title="Artificial Sommelier", version=configuration.version, lifespan=lifespan)
