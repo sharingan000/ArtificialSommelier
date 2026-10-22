@@ -21,6 +21,7 @@ from faststream import AckPolicy
 from faststream.asgi import AsgiFastStream, AsgiResponse
 from faststream.exceptions import RejectMessage
 from faststream.rabbit import Channel, RabbitBroker
+from faststream.rabbit.subscriber import RabbitSubscriber
 from starlette.types import Receive, Scope, Send
 
 from src.pipeline.broker import TaskMessage, dead_letter_queue, task_queue
@@ -72,23 +73,50 @@ class TaskProcessor:
 
 
 class Worker:
-    """One subscriber on the task queue; its processor is built during startup."""
+    """One subscriber on the task queue, created only once the model is loaded."""
 
     def __init__(self, settings: Settings, model_loader: ModelLoader) -> None:
         self.settings = settings
         self.model_loader = model_loader
         self.processor: TaskProcessor | None = None
+        self.store: TaskStore | None = None
+        self.executor: ThreadPoolExecutor | None = None
         self.broker = RabbitBroker(
             settings.rabbitmq_url.get_secret_value(),
             graceful_timeout=settings.graceful_timeout_seconds,
             log_level=logging.DEBUG,
         )
+
+    def subscribe(self, processor: TaskProcessor) -> RabbitSubscriber:
+        self.processor = processor
         subscriber = self.broker.subscriber(
-            task_queue(settings),
-            channel=Channel(prefetch_count=settings.prefetch_count),
+            task_queue(self.settings),
+            channel=Channel(prefetch_count=self.settings.prefetch_count),
             ack_policy=AckPolicy.REJECT_ON_ERROR,
         )
         subscriber(self.handle)
+        return subscriber
+
+    async def start_consuming(self) -> None:
+        """Load the model, then subscribe; until then /health reports `starting`.
+
+        Runs after the broker has started, so the subscriber is started here and not
+        twice. No message is taken before the model is ready.
+        """
+        if self.store is None or self.executor is None:
+            raise RuntimeError("worker resources are not open")
+        model = await load_until_ready(self.settings, self.model_loader)
+        processor = TaskProcessor(
+            model, self.store, self.executor, self.settings.inference_delay_seconds
+        )
+        await self.subscribe(processor).start()
+        log_event(
+            "worker_started",
+            queue=self.settings.task_queue,
+            prefetch_count=self.settings.prefetch_count,
+            concurrency=self.settings.worker_concurrency,
+            model_version=model.info.version,
+        )
 
     async def handle(self, task: TaskMessage) -> None:
         """Process a validated task; acknowledged only after its result is committed.
@@ -140,37 +168,28 @@ class Worker:
 
     @asynccontextmanager
     async def lifespan(self) -> AsyncIterator[None]:
-        """Load the model, open the database and declare the DLQ before consuming starts.
+        """Open the database, the broker connection and the inference threads.
 
-        FastStream stops the broker inside this context, waiting up to
-        `graceful_timeout_seconds` for messages already taken, so the pool and the
-        threads are closed only after those messages are stored and acknowledged.
+        The model is loaded afterwards by start_consuming, so /health answers while
+        the registry is unavailable. FastStream stops the broker inside this context,
+        waiting up to `graceful_timeout_seconds` for messages already taken, so the
+        pool and the threads are closed only after those messages are acknowledged.
         """
-        model = await load_until_ready(self.settings, self.model_loader)
         pool = await create_pool(self.settings)
-        store = TaskStore(pool, self.settings.db_timeout_seconds)
-        await store.ensure_schema()
+        self.store = TaskStore(pool, self.settings.db_timeout_seconds)
+        await self.store.ensure_schema()
         await self.broker.connect()
         await self.broker.declare_queue(dead_letter_queue(self.settings))
-        executor = ThreadPoolExecutor(
+        self.executor = ThreadPoolExecutor(
             max_workers=self.settings.worker_concurrency, thread_name_prefix="inference"
-        )
-        self.processor = TaskProcessor(
-            model, store, executor, self.settings.inference_delay_seconds
-        )
-        log_event(
-            "worker_started",
-            queue=self.settings.task_queue,
-            prefetch_count=self.settings.prefetch_count,
-            concurrency=self.settings.worker_concurrency,
-            model_version=model.info.version,
         )
         try:
             yield
         finally:
-            executor.shutdown(wait=True)
+            self.executor.shutdown(wait=True)
             await close_pool(pool, self.settings.db_timeout_seconds)
-            log_event("worker_stopped", processed=self.processor.processed)
+            processed = self.processor.processed if self.processor else 0
+            log_event("worker_stopped", processed=processed)
 
 
 def create_worker(
@@ -191,5 +210,8 @@ def create_worker(
     configure_logging()
     worker = Worker(configuration, model_loader)
     return AsgiFastStream(
-        worker.broker, asgi_routes=[("/health", worker.health)], lifespan=worker.lifespan
+        worker.broker,
+        asgi_routes=[("/health", worker.health)],
+        lifespan=worker.lifespan,
+        after_startup=[worker.start_consuming],
     )

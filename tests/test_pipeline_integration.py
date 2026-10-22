@@ -70,11 +70,13 @@ async def running_worker(settings: Settings, store: FakeStore) -> AsyncIterator[
     worker = Worker(settings, MagicMock())
     with ThreadPoolExecutor(max_workers=settings.worker_concurrency) as executor:
         model = LoadedModel(info=INFO, predictor=FakePredictor())
-        worker.processor = TaskProcessor(
-            model,
-            store,  # type: ignore[arg-type]
-            executor,
-            settings.inference_delay_seconds,
+        worker.subscribe(
+            TaskProcessor(
+                model,
+                store,  # type: ignore[arg-type]
+                executor,
+                settings.inference_delay_seconds,
+            )
         )
         await worker.broker.connect()
         await worker.broker.declare_queue(dead_letter_queue(settings))

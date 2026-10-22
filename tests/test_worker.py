@@ -79,7 +79,7 @@ def executor() -> Iterator[ThreadPoolExecutor]:
 def worker(settings: Settings, store: FakeStore, executor: ThreadPoolExecutor) -> Worker:
     worker = Worker(settings, MagicMock())
     model = LoadedModel(info=INFO, predictor=FakePredictor())
-    worker.processor = TaskProcessor(model, store, executor, settings.inference_delay_seconds)  # type: ignore[arg-type]
+    worker.subscribe(TaskProcessor(model, store, executor, settings.inference_delay_seconds))  # type: ignore[arg-type]
     return worker
 
 
@@ -197,8 +197,11 @@ def test_lifespan_loads_model_once_and_prepares_storage(
 
     async def scenario() -> None:
         async with TestRabbitBroker(worker.broker), worker.lifespan():
+            health_before_model = await call_health(worker)
+            await worker.start_consuming()
             assert worker.processor is not None
             assert worker.processor.model.info == INFO
+        assert health_before_model["status"] == "starting"
 
     asyncio.run(scenario())
     events = [json.loads(line)["event"] for line in capsys.readouterr().out.splitlines()]
@@ -206,6 +209,11 @@ def test_lifespan_loads_model_once_and_prepares_storage(
     assert events.count("model_load_failed") == 1
     assert {"worker_started", "worker_stopped"} <= set(events)
     pool.close.assert_awaited_once()
+
+
+def test_consuming_requires_open_resources(settings: Settings) -> None:
+    with pytest.raises(RuntimeError, match="resources"):
+        asyncio.run(Worker(settings, MagicMock()).start_consuming())
 
 
 def test_worker_requires_tracking_uri(settings: Settings) -> None:
