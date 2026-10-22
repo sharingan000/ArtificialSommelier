@@ -1,0 +1,9 @@
+﻿run_name: tfidf-word-char
+model: linear
+description: Adds character 2-5 gram TF-IDF to the word features, to catch spelling variants and word fragments. Global threshold of 0.5.
+min_support: 15
+word_ngrams: [1, 2]
+char_ngrams: [2, 5]
+regularisation: 4.0
+threshold_mode: global
+threshold: 0.5

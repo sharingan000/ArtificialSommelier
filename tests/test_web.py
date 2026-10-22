@@ -24,18 +24,6 @@ def settings(clean_app_environment: None) -> Settings:
 
 
 @pytest.fixture
-def pool(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
-    connection = AsyncMock()
-    connection.fetchval.return_value = "17.11"
-    pool = MagicMock()
-    pool.acquire.return_value.__aenter__ = AsyncMock(return_value=connection)
-    pool.acquire.return_value.__aexit__ = AsyncMock(return_value=False)
-    pool.close = AsyncMock()
-    monkeypatch.setattr(asyncpg, "create_pool", AsyncMock(return_value=pool))
-    return pool
-
-
-@pytest.fixture
 def connection(pool: MagicMock) -> AsyncMock:
     return pool.acquire.return_value.__aenter__.return_value
 

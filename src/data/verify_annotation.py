@@ -17,7 +17,9 @@ to a per-item average, so mixing them in makes both numbers hard to read.
 Direction: precision and recall are reported for the reviewer measured against
 the reference. F1 is symmetric, so the verdict does not depend on the direction.
 
-Run: python src/data/verify_annotation.py <path to reviewer labels jsonl>
+Run: python src/data/verify_annotation.py <path to reviewer labels jsonl> [reference parquet]
+The reference defaults to the evaluation set; pass tea_descriptor_train.parquet to check
+the training annotation.
 """
 
 from __future__ import annotations
@@ -105,11 +107,15 @@ def report_line(name: str, tally: Tally) -> str:
 
 def main() -> None:
     if len(sys.argv) < 2:
-        print("usage: python src/data/verify_annotation.py <reviewer_labels.jsonl>")
+        print(
+            "usage: python src/data/verify_annotation.py <reviewer_labels.jsonl> "
+            "[reference.parquet]"
+        )
         raise SystemExit(2)
 
     reviewer = load_reviewer(Path(sys.argv[1]))
-    frame = pd.read_parquet(REFERENCE).set_index("ann_id")
+    reference = Path(sys.argv[2]) if len(sys.argv) > 2 else REFERENCE
+    frame = pd.read_parquet(reference).set_index("ann_id")
     unknown = sorted(set(reviewer) - set(frame.index))
     if unknown:
         print(f"unknown ann_id values ignored: {unknown}")

@@ -1,0 +1,44 @@
+{
+  "config": {
+    "label": "unbounded",
+    "tasks": 3600,
+    "max_length": 0,
+    "prefetch": 0,
+    "concurrency": 4,
+    "inference_delay": 0.2,
+    "second_worker_at": 60.0
+  },
+  "batch_id": "unbounded-1792693115",
+  "stored_results": 3600,
+  "duration_seconds": 170.84,
+  "one_worker": {
+    "source_rate": null,
+    "throughput": 19.67,
+    "max_ready": 1362.0,
+    "max_unacked": 2000.0,
+    "latency_p50": 35.18,
+    "latency_p95": 54.49
+  },
+  "two_workers": {
+    "source_rate": null,
+    "throughput": 21.74,
+    "max_ready": 0.0,
+    "max_unacked": 2038.0,
+    "latency_p50": 102.99,
+    "latency_p95": 138.36
+  },
+  "source_finished_seconds": 10.23,
+  "max_memory_mib": {
+    "rabbitmq": 196.9,
+    "worker": 221.4,
+    "second_worker": 180.5,
+    "source": 93.4
+  },
+  "api_probes": 83,
+  "api_503": 0,
+  "api_503_max_ms": 0.0,
+  "retry_after_values": [],
+  "api_202_max_ms": 35.85,
+  "source_rate_overall": 351.9,
+  "wall_started": 1792693118.803
+}

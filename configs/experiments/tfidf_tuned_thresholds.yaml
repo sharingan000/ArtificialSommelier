@@ -1,0 +1,10 @@
+﻿run_name: tfidf-tuned-thresholds
+model: linear
+description: Word and character TF-IDF, balanced class weights and a threshold per descriptor chosen by 5-fold cross-validation inside train.
+min_support: 15
+word_ngrams: [1, 2]
+char_ngrams: [2, 5]
+regularisation: 4.0
+class_weight: balanced
+threshold_mode: per_label
+cv_folds: 5

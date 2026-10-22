@@ -69,7 +69,7 @@ jobs:
       - name: Run pre-commit checks
         run: uv run --locked pre-commit run --all-files
       - name: Check types
-        run: uv run --locked mypy src/web
+        run: uv run --locked mypy src/web src/ml src/pipeline
       - name: Run all tests with PostgreSQL
         run: uv run --locked pytest --run-integration -q
       - name: Upload coverage reports
@@ -107,29 +107,89 @@ jobs:
     timeout-minutes: 15
     env:
       APP_DB_PASSWORD: ci-only-password
+      MLFLOW_DB_PASSWORD: ci-only-mlflow-password
+      ARTIFACT_STORE_ACCESS_KEY: ci-only-access-key
+      ARTIFACT_STORE_SECRET_KEY: ci-only-secret-key
+      RABBITMQ_PASSWORD: ci-only-rabbitmq-password
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Build and start services
-        run: docker compose up --build -d --wait --wait-timeout 90
-      - name: Check HTTP endpoints
+        run: docker compose up --build -d --wait --wait-timeout 180
+      - name: Check the service before a model is registered
         run: |
           python3 - <<'PY'
           import json
           import tomllib
+          import urllib.error
           import urllib.request
           from pathlib import Path
 
+          def call(path, payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              request = urllib.request.Request(
+                  f'http://127.0.0.1:8000{path}', data=data,
+                  headers={'Content-Type': 'application/json'},
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=10) as response:
+                      return response.status, json.load(response)
+              except urllib.error.HTTPError as error:
+                  return error.code, json.load(error)
+
           expected = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
-          for path in ('/healthz', '/api/v1/version', '/api/v1/health'):
-              with urllib.request.urlopen(f'http://127.0.0.1:8000{path}', timeout=10) as response:
+          assert call('/healthz') == (200, {'status': 'ok'})
+          assert call('/api/v1/version') == (200, {'version': expected})
+          status, body = call('/api/v1/health')
+          assert status == 200 and set(body['components']) == {'postgres', 'rabbitmq'}, body
+          assert call('/api/v1/process', {'text': 'floral'})[0] == 404
+          status, task = call('/api/v1/tasks', {'text': 'Sweet, floral and creamy, no bitterness.'})
+          assert status == 202 and task['status'] == 'pending', task
+          Path('queued_task_id').write_text(task['task_id'])
+          with urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=10) as response:
+              assert response.status == 200
+          print('task queued while the worker waits for a model', task)
+          PY
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9
+        with:
+          version: '0.12.16'
+          python-version: '3.12'
+          enable-cache: true
+      - name: Train and register a model through MLflow
+        run: |
+          uv sync --locked
+          uv run --locked python - <<'PY'
+          from pathlib import Path
+
+          from src.training.register import register
+          from src.training.train import run
+
+          version = register(run(Path('configs/experiments/dictionary_negation.yaml')), 'champion')
+          print('registered version', version.version)
+          PY
+      - name: Check that the worker scores the queued task with the registered model
+        run: |
+          python3 - <<'PY'
+          import json
+          import time
+          import urllib.request
+          from pathlib import Path
+
+          task_id = Path('queued_task_id').read_text()
+          deadline = time.monotonic() + 120
+          while True:
+              with urllib.request.urlopen(
+                  f'http://127.0.0.1:8000/api/v1/tasks/{task_id}', timeout=10
+              ) as response:
                   body = json.load(response)
-                  assert response.status == 200, body
-                  if path.endswith('/version'):
-                      assert body['version'] == expected, body
-                  else:
-                      assert body['status'] == 'ok', body
-                  print(path, body)
+              if body['status'] == 'done' or time.monotonic() > deadline:
+                  break
+              time.sleep(3)
+          assert body['status'] == 'done' and body['model_version'] == '1', body
+          names = {descriptor['name'] for descriptor in body['descriptors']}
+          assert {'sweet', 'floral', 'creamy'} <= names and 'bitter' not in names, body
+          print('/api/v1/tasks', body)
           PY
       - name: Show service logs
         if: failure()

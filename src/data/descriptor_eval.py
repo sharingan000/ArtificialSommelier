@@ -24,26 +24,27 @@ VOCAB_OUT: Path = ROOT / "data" / "processed" / "tea_descriptors_annotated.json"
 TEXT_LIMIT = 1100
 
 
-def load_labels(label_dir: Path = LABEL_DIR) -> pd.DataFrame:
+def load_labels(label_dir: Path = LABEL_DIR, pattern: str = "labels_batch*.jsonl") -> pd.DataFrame:
     """Read every annotation batch file into one frame.
 
     Args:
-        label_dir: Path - directory holding labels_batch*.jsonl
+        label_dir: Path - directory holding the batch files
+        pattern: str - glob selecting the batch files of one annotation set
 
     Return:
         pd.DataFrame: one row per annotated item
     """
     records: list[dict] = []
-    for path in sorted(label_dir.glob("labels_batch*.jsonl")):
+    for path in sorted(label_dir.glob(pattern)):
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 records.append(json.loads(line))
     return pd.DataFrame(records)
 
 
-def build() -> pd.DataFrame:
-    sample = pd.read_parquet(SAMPLE)
-    labels = load_labels()
+def build(sample_path: Path = SAMPLE, pattern: str = "labels_batch*.jsonl") -> pd.DataFrame:
+    sample = pd.read_parquet(sample_path)
+    labels = load_labels(LABEL_DIR, pattern)
     merged = sample.merge(labels, on="ann_id", how="inner", validate="one_to_one")
     merged["text"] = merged["description_flavor"].str.slice(0, TEXT_LIMIT)
     merged["n_expected"] = merged["descriptors"].apply(len)
