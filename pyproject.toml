@@ -1,6 +1,6 @@
 [project]
 name = "artificial-sommelier"
-version = "0.1.0"
+version = "0.1.1"
 description = "Drink recommendation service built over a curated flavour catalogue"
 requires-python = ">=3.12"
 dependencies = [
