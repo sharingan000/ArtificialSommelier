@@ -7,6 +7,7 @@ from fastapi import FastAPI
 
 from src.pipeline.broker import QueueUnavailableError, RabbitTaskQueue, TaskQueue
 from src.pipeline.storage import TaskStore, close_pool, create_pool
+from src.telemetry import telemetry
 from src.web.logging import RequestLoggingMiddleware, configure_logging, log_event
 from src.web.routes import DATABASE_ERRORS, router
 from src.web.settings import Settings
@@ -45,6 +46,12 @@ def create_app(settings: Settings | None = None, task_queue: TaskQueue | None = 
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        telemetry.start("app", configuration.version, configuration.inference_delay_seconds)
+        for status in ("202", "503"):
+            telemetry.metrics.api_requests.add(0, {"route": "/api/v1/tasks", "status_code": status})
+        telemetry.metrics.queue_limit.set(
+            configuration.queue_max_length, {"queue": configuration.task_queue}
+        )
         pool: asyncpg.Pool = await create_pool(configuration)
         store = TaskStore(pool, configuration.db_timeout_seconds)
         app.state.db_pool = pool
@@ -58,6 +65,7 @@ def create_app(settings: Settings | None = None, task_queue: TaskQueue | None = 
             await queue.stop()
             await close_pool(pool, configuration.db_timeout_seconds)
             log_event("application_stopped", version=configuration.version)
+            telemetry.stop()
 
     app = FastAPI(title="Artificial Sommelier", version=configuration.version, lifespan=lifespan)
     app.state.settings = configuration

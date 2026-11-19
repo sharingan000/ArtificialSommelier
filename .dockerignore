@@ -6,3 +6,12 @@
 !src/__init__.py
 !src/web/
 !src/web/*.py
+!src/ml/
+!src/ml/*.py
+!src/pipeline/
+!src/pipeline/*.py
+!src/telemetry/
+!src/telemetry/*.py
+!src/data/
+!src/data/__init__.py
+!src/data/descriptor_vocab.py

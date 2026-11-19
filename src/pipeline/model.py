@@ -74,23 +74,17 @@ async def load_model(settings: Settings, loader: ModelLoader, attempt: int) -> L
         LoadedModel | None: the model, or None when this attempt failed
     """
     started = perf_counter()
-    coordinates = {
-        "model_name": settings.model_name,
-        "model_alias": settings.model_alias,
-        "attempt": attempt,
-    }
     try:
         async with asyncio.timeout(settings.model_load_timeout_seconds):
             loaded = await asyncio.to_thread(loader, settings)
-    except TimeoutError:
-        log_event("model_load_failed", level=logging.ERROR, error_type="timeout", **coordinates)
-        return None
     except Exception as error:
         log_event(
             "model_load_failed",
             level=logging.ERROR,
-            error_type=type(error).__name__,
-            **coordinates,
+            error_type="timeout" if isinstance(error, TimeoutError) else type(error).__name__,
+            model_name=settings.model_name,
+            model_alias=settings.model_alias,
+            attempt=attempt,
         )
         return None
     log_event(

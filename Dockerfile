@@ -5,7 +5,7 @@ COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --only-group web
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-groups --group web
 
 FROM python:3.12-slim-bookworm AS runtime
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
@@ -15,6 +15,7 @@ COPY --from=builder /app/.venv /app/.venv
 COPY pyproject.toml ./
 COPY src/__init__.py ./src/__init__.py
 COPY src/web ./src/web
+COPY src/telemetry ./src/telemetry
 COPY src/ml ./src/ml
 COPY src/pipeline ./src/pipeline
 COPY src/data/__init__.py src/data/descriptor_vocab.py ./src/data/

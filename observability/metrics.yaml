@@ -1,0 +1,12 @@
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:9464
+    metric_expiration: 5m
+    resource_to_telemetry_conversion:
+      enabled: true
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheus]

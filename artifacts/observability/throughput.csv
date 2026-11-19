@@ -1,0 +1,3 @@
+timestamp_utc,processing_workers,source_per_second,workers_per_second,rate_window_seconds
+2026-11-19T08:07:22.721330+00:00,1,18.2,17.56,30
+2026-11-19T08:10:47.041331+00:00,2,38.12,37.48,30
