@@ -10,6 +10,7 @@ overload signal that RabbitTaskQueue turns into QueueFullError.
 import asyncio
 import math
 from datetime import datetime
+from time import time_ns
 from typing import Annotated, Protocol
 from uuid import UUID
 
@@ -17,8 +18,11 @@ from aio_pika import RobustQueue
 from aio_pika.exceptions import AMQPError, ChannelInvalidStateError, DeliveryError, PublishError
 from faststream.rabbit import Channel, QueueType, RabbitBroker, RabbitQueue
 from faststream.rabbit.schemas.queue import QuorumQueueArgs
+from opentelemetry import propagate
+from opentelemetry.trace import SpanKind
 from pydantic import BaseModel, Field, StringConstraints
 
+from src.telemetry import telemetry
 from src.web.settings import Settings
 
 BROKER_ERRORS: tuple[type[Exception], ...] = (
@@ -150,12 +154,19 @@ class RabbitTaskQueue:
             async with asyncio.timeout(self.settings.publish_timeout_seconds):
                 if self.queue is None:
                     await self.start()
-                await self.broker.publish(
-                    task,
-                    queue=self.settings.task_queue,
-                    persist=True,
-                    message_id=str(task.task_id),
-                )
+                with telemetry.tracer.start_as_current_span(
+                    "publish", kind=SpanKind.PRODUCER, attributes={"task.id": str(task.task_id)}
+                ):
+                    headers = {"sent_at_ns": str(time_ns())}
+                    propagate.inject(headers)
+                    await self.broker.publish(
+                        task,
+                        queue=self.settings.task_queue,
+                        persist=True,
+                        message_id=str(task.task_id),
+                        correlation_id=str(task.task_id),
+                        headers={**headers},
+                    )
         except PublishError as error:
             self.queue = None
             raise QueueUnavailableError from error

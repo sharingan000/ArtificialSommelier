@@ -11,6 +11,7 @@ batch id and the row key, so rerunning a batch with the same id stores nothing t
 
 import argparse
 import asyncio
+import logging
 import random
 import sys
 from collections.abc import Callable, Iterator
@@ -30,7 +31,8 @@ from src.pipeline.broker import (
     TaskMessage,
     TaskQueue,
 )
-from src.web.logging import configure_logging, log_event
+from src.telemetry import telemetry
+from src.web.logging import bind_task, configure_logging, log_event
 from src.web.settings import PROJECT_ROOT, Settings
 
 DEFAULT_CATALOGUE: Path = PROJECT_ROOT / "data" / "processed" / "tea_catalog.parquet"
@@ -112,12 +114,20 @@ async def publish_with_backpressure(
             await queue.publish(make_task())
         except QueueFullError:
             stats.rejected += 1
+            telemetry.metrics.source_refused.add(1)
+            reason = "queue_full"
         except QueueUnavailableError:
             stats.unavailable += 1
+            reason = "broker_unavailable"
         else:
+            telemetry.metrics.source_published.add(1)
             stats.published += 1
             return
-        await asyncio.sleep(delay)
+        with telemetry.tracer.start_as_current_span("source.wait", attributes={"reason": reason}):
+            log_event("source_wait", level=logging.WARNING, reason=reason, delay_seconds=delay)
+            started = monotonic()
+            await asyncio.sleep(delay)
+            telemetry.metrics.source_wait.add(monotonic() - started)
 
 
 async def report_progress(stats: SourceStats) -> None:
@@ -146,7 +156,14 @@ async def run_source(
         for row_key, text in descriptions:
             task_id = uuid5(NAMESPACE_URL, f"artificial-sommelier:{batch_id}:{row_key}")
             make_task = partial(build_task, task_id, origin, text)
-            await publish_with_backpressure(queue, make_task, Backoff(), stats)
+            with (
+                bind_task(str(task_id)),
+                telemetry.tracer.start_as_current_span(
+                    "source.task", attributes={"task.id": str(task_id)}
+                ),
+            ):
+                await publish_with_backpressure(queue, make_task, Backoff(), stats)
+                log_event("source_published")
     finally:
         reporter.cancel()
     return stats
@@ -154,15 +171,20 @@ async def run_source(
 
 async def main(arguments: argparse.Namespace) -> None:
     settings = Settings()
+    telemetry.start("source", settings.version, settings.inference_delay_seconds)
+    configure_logging()
     queue = RabbitTaskQueue(settings)
     log_event("source_started", batch_id=arguments.batch_id, queue=settings.task_queue)
     try:
         stats = await run_source(
             queue, read_descriptions(arguments.path, arguments.limit), arguments.batch_id
         )
+        log_event("source_finished", batch_id=arguments.batch_id, **vars(stats))
     finally:
-        await queue.stop()
-    log_event("source_finished", batch_id=arguments.batch_id, **vars(stats))
+        try:
+            await queue.stop()
+        finally:
+            telemetry.stop()
 
 
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
@@ -174,5 +196,4 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
 
 
 if __name__ == "__main__":
-    configure_logging()
     asyncio.run(main(parse_arguments(sys.argv[1:])))

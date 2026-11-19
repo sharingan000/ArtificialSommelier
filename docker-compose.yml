@@ -1,4 +1,13 @@
 x-pipeline-environment: &pipeline-environment
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  OTEL_DISCOVER_COLLECTOR: "true"
+  OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-false}
+  OTEL_TRACES_SAMPLER: ${OTEL_TRACES_SAMPLER:-parentbased_always_on}
+  OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-}
+  OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://collector:4318/v1/traces}
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: ${OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:-http://metrics-collector:4318/v1/metrics}
+  OTEL_RESOURCE_ATTRIBUTES: ${OTEL_RESOURCE_ATTRIBUTES:-deployment.environment.name=development,service.version=local}
+  OTEL_METRIC_EXPORT_INTERVAL: ${OTEL_METRIC_EXPORT_INTERVAL:-5000}
   APP_DB_HOST: db
   APP_DB_PORT: "5432"
   APP_DB_NAME: ${APP_DB_NAME:-sommelier}
@@ -12,12 +21,20 @@ x-pipeline-environment: &pipeline-environment
   APP_WORKER_CONCURRENCY: ${APP_WORKER_CONCURRENCY:-4}
   APP_INFERENCE_DELAY_SECONDS: ${APP_INFERENCE_DELAY_SECONDS:-0.2}
 
+x-collector: &collector
+  image: otel/opentelemetry-collector-contrib:0.137.0
+  networks: [backend]
+  mem_limit: 112m
+  environment:
+    GOMEMLIMIT: 82MiB
+
 services:
   app:
     build: .
     image: artificial-sommelier:local
     environment:
       <<: *pipeline-environment
+      OTEL_SERVICE_NAME: ${API_SERVICE_NAME:-app}
     ports:
       - "127.0.0.1:${WEB_PORT:-8000}:8000"
     depends_on:
@@ -46,6 +63,7 @@ services:
       - --no-access-log
     environment:
       <<: *pipeline-environment
+      OTEL_SERVICE_NAME: ${WORKER_SERVICE_NAME:-worker}
       APP_WORKER_PREFETCH: ${APP_WORKER_PREFETCH:-${APP_WORKER_CONCURRENCY:-4}}
       APP_MLFLOW_TRACKING_URI: http://mlflow:5000
       APP_MODEL_NAME: ${APP_MODEL_NAME:-tea-descriptor-extractor}
@@ -80,6 +98,25 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+  source:
+    profiles: [tools]
+    image: artificial-sommelier:local
+    build: .
+    entrypoint: ["python", "-m", "src.pipeline.source"]
+    command: ["/app/data/processed/tea_catalog.parquet"]
+    environment:
+      <<: *pipeline-environment
+      OTEL_SERVICE_NAME: ${SOURCE_SERVICE_NAME:-source}
+    volumes:
+      - ./data/processed:/app/data/processed:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks: [backend]
+    healthcheck:
+      disable: true
+    mem_limit: 512m
+
   rabbitmq:
     image: rabbitmq:4.3.5-management-alpine
     hostname: rabbitmq
@@ -91,6 +128,7 @@ services:
       - "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+      - ./observability/rabbitmq-enabled-plugins:/etc/rabbitmq/enabled_plugins:ro
     networks:
       - backend
     healthcheck:
@@ -224,6 +262,114 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  loki:
+    profiles: [logs, observability]
+    image: grafana/loki:3.5.8
+    command: ["-config.file=/etc/loki/config.yaml"]
+    volumes:
+      - ./observability/loki.yaml:/etc/loki/config.yaml:ro
+      - loki_data:/loki
+    ports: ["127.0.0.1:${LOKI_PORT:-3100}:3100"]
+    networks: [backend]
+    mem_limit: 256m
+    environment:
+      GOMEMLIMIT: 190MiB
+    healthcheck:
+      test: ["CMD", "/busybox/wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3100/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 25s
+
+  alloy:
+    profiles: [logs, observability]
+    image: grafana/alloy:v1.11.3
+    command: ["run", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME}
+      GOMEMLIMIT: 120MiB
+    volumes:
+      - ./observability/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy_positions:/var/lib/alloy/data
+    networks: [backend]
+    mem_limit: 160m
+
+  tempo:
+    profiles: [traces, observability]
+    image: grafana/tempo:2.8.2
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./observability/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo_data:/var/tempo
+    ports: ["127.0.0.1:${TEMPO_PORT:-3200}:3200"]
+    networks: [backend]
+    mem_limit: 512m
+    restart: "on-failure:3"
+    environment:
+      GOMEMLIMIT: 190MiB
+    healthcheck:
+      test: ["CMD", "/busybox/wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3200/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  collector:
+    <<: *collector
+    profiles: [traces, observability]
+    command: ["--config=file:/etc/otel/common.yaml", "--config=file:/etc/otel/traces.yaml"]
+    volumes:
+      - ./observability/collector.yaml:/etc/otel/common.yaml:ro
+      - ./observability/traces.yaml:/etc/otel/traces.yaml:ro
+
+  metrics-collector:
+    <<: *collector
+    profiles: [metrics, observability]
+    command: ["--config=file:/etc/otel/common.yaml", "--config=file:/etc/otel/metrics.yaml"]
+    volumes:
+      - ./observability/collector.yaml:/etc/otel/common.yaml:ro
+      - ./observability/metrics.yaml:/etc/otel/metrics.yaml:ro
+
+  prometheus:
+    profiles: [metrics, observability]
+    image: prom/prometheus:v3.6.0
+    restart: "on-failure:3"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=2d
+    volumes:
+      - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    networks: [backend]
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD", "promtool", "check", "ready", "--url=http://127.0.0.1:9090"]
+      interval: 5s
+      retries: 12
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:12.2.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-local-grafana-only}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
+    networks: [backend]
+    mem_limit: 336m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      retries: 12
+      start_period: 20s
+
 networks:
   backend:
   mlflow:
@@ -233,3 +379,8 @@ volumes:
   rabbitmq_data:
   mlflow_db_data:
   artifact_store_data:
+  loki_data:
+  alloy_positions:
+  tempo_data:
+  prometheus_data:
+  grafana_data:

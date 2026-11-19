@@ -157,8 +157,12 @@ def test_stuck_pool_is_terminated_on_shutdown(settings: Settings, pool: MagicMoc
 
 
 def test_json_logs_correlate_requests_without_sensitive_data(
-    settings: Settings, pool: MagicMock, capsys: pytest.CaptureFixture[str]
+    settings: Settings,
+    pool: MagicMock,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
     with TestClient(create_app(settings)) as client:
         response = client.get(
             "/api/v1/health?token=private-query",
@@ -175,8 +179,9 @@ def test_json_logs_correlate_requests_without_sensitive_data(
     assert requests[1]["route"] == "unmatched"
     assert requests[1]["request_id"] == missing.headers["x-request-id"]
     assert requests[0]["request_id"] != requests[1]["request_id"]
-    assert records[0]["event"] == "application_started"
-    assert records[-1]["event"] == "application_stopped"
+    application = [record for record in records if record["logger"] == "sommelier"]
+    assert application[0]["event"] == "application_started"
+    assert application[-1]["event"] == "application_stopped"
     assert all(record["timestamp"] and record["level"] for record in records)
     for private_value in ("private-query", "private-header", "private-path", "test-password"):
         assert private_value not in output

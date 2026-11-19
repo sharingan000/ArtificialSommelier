@@ -7,7 +7,7 @@
 краткого обзора, [docs/project-context.md](docs/project-context.md) для подробностей и принятых
 решений.
 
-## Status as of 2026-10-22
+## Status as of 2026-11-19
 
 Homework 2 is complete: FastAPI application, PostgreSQL pool, operational endpoints, tests,
 Docker, Compose, pre-commit and a CI/CD pipeline that published version 0.1.0 to GHCR.
@@ -18,6 +18,10 @@ Homework 4 is implemented on `feature/hw4-backpressure`: `POST /api/v1/tasks` qu
 descriptor tasks in a bounded RabbitMQ quorum queue, a separate FastStream worker scores them
 with the `champion` model and stores results in PostgreSQL, and a batch source slows down to
 the workers' throughput on broker refusals. Recommendation ranking is not implemented yet.
+
+Homework 5 adds correlated JSON logs, distributed traces and pipeline metrics.
+Use the [observability lab guide](#observability-lab) to run the stack and the
+[dashboard guide](docs/observability-dashboard.md) to interpret its queries.
 
 For the team: [short homework guide](docs/homework-guide.md).
 
@@ -51,6 +55,164 @@ uv run python src/data/tea_catalog.py        # сборка каталога
 uv run python src/data/descriptor_eval.py    # сборка эталона из файлов разметки
 uv run python src/data/quality.py            # проверки, падают с кодом 1
 ```
+
+## Observability lab
+
+Use Python 3.12 and Docker Compose. Copy missing keys from `.env.example` into your local
+`.env` and set your own local passwords. Choose a separate Compose project for the lab
+so that resetting its volumes does not discard a previous MLflow registry.
+
+```bash
+export COMPOSE_PROJECT_NAME=sommelier-demo
+docker compose --profile observability up -d --build --wait
+uv sync --locked --python 3.12
+uv run --locked python -c "from pathlib import Path; from src.training.train import run; from src.training.register import register; print(register(run(Path('configs/experiments/dictionary_negation.yaml')), 'champion').version)"
+curl http://localhost:8101/health
+```
+
+For a clean-room repeat, run `docker compose --profile observability down -v` **only in the disposable demo project**, then repeat the startup and registration commands. This removes the demo registry, results and telemetry.
+
+Registration is needed once per fresh MLflow volume. The worker reports `starting` until it has
+loaded the alias and subscribed to RabbitMQ. Once it reports `ok`, submit an API task and start
+with a small batch. Open Grafana at `http://localhost:3000` with user `admin` and the value of
+`GRAFANA_PASSWORD`. The **Descriptor pipeline** dashboard, data sources and alert rules are provisioned
+from version control.
+
+```bash
+curl -sS -H 'Content-Type: application/json' -d '{"text":"Sweet floral oolong"}' http://localhost:8000/api/v1/tasks
+docker compose run --rm source --limit 20
+docker compose run --rm source --limit 6000
+```
+
+### Runnable Grafana demos
+
+With the observability profile running and the worker reporting `ok`, choose one command from
+the table. Run it from the repository root. The runner uses Python's standard library and the
+Docker CLI. It targets the existing `sommelier-demo` Compose project with `.env.example`;
+use `--project NAME --env-file PATH` when your stand uses different settings.
+Run one scenario at a time so the measurements describe its workload.
+
+| Command | Workload |
+| --- | --- |
+| `python3 scripts/grafana_demo.py trace` | Submit one API task and print a link to its worker log in Loki. |
+| `python3 scripts/grafana_demo.py traces` | Generate three traces for an idle queue, a queued task and a rejected submission (HTTP 503). Start with one worker and an idle queue. |
+| `python3 scripts/grafana_demo.py batch` | Publish 900 catalogue entries through RabbitMQ. |
+| `python3 scripts/grafana_demo.py overload` | Submit 5, 45 and 5 requests/s for 25, 35 and 30 seconds respectively. Report accepted and refused requests per phase. |
+| `python3 scripts/grafana_demo.py scale` | Process 3,600 entries, add a second worker under load and measure throughput over 30 seconds with each worker count. |
+
+The load scenarios print panel links for watching live and links with the exact time range
+for reviewing the run afterwards. Batch jobs use unique IDs so repeated runs have their own
+results. The scaling demo stops its temporary worker on completion or Ctrl+C. Existing workers
+continue running. The submitted tasks and their telemetry remain subject to the stack's normal
+storage and retention settings. Throughput and the fraction of 503 responses depend on the
+worker count and inference delay; the default settings use four threads and a 0.2 s delay.
+
+During the large batch, compare the source and worker rates on the same 30-second window.
+The ready queue should fill, the broker should refuse new messages and the source should back off.
+Add a worker in a second terminal and compare steady rates. The queue alert requires a continuous minute above 90%; normal backoff can let the depth drop below that threshold. To reproduce sustained saturation, stop the consumers while the source is still publishing. If deliveries are already in flight, first suspend the source, let the ready queue drain, stop the consumers, then resume the source. Restart both workers after the alert fires.
+
+```bash
+docker compose --profile observability up -d --scale worker=2 worker
+docker stats --no-stream
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT task_id FROM descriptor_tasks ORDER BY random() LIMIT 1"'
+```
+
+Paste that ID into the Loki query in the [dashboard guide](docs/observability-dashboard.md).
+Open its trace. For an API task, follow `POST /api/v1/tasks → publish → process → inference → db.save_result`.
+The first delivery's `messaging.publish_to_receive_seconds` measures elapsed wall time from the
+publish call to receipt by the subscriber. It includes broker and transport time and assumes
+synchronized clocks; it is an estimate of the queue wait. The inference span measures model
+execution inside its pool thread. Source backoff appears separately under the individual
+`source.task` trace. Each retry at the worker carries a delivery attempt number.
+
+Run failure experiments separately from throughput measurements.
+
+- While the queue is full, submit tasks via the API and inspect a 503 request in the dashboard
+  and Tempo. While the source is running, stop one worker with `docker stop --time 30 <worker-container>`
+  and inspect its stopping, task completion and stopped events.
+- Send a task whose origin contains a zero byte. The message is valid on the wire, but PostgreSQL
+  rejects its text field. This exercises processing retries and eventual rejection into the DLQ.
+  Use a disposable stand. The task can remain in the DLQ for inspection.
+- Stop the trace collector with `docker compose stop collector`, submit a task, and poll
+  `GET /api/v1/tasks/{task_id}` until it returns `done`. Background exporters have bounded buffers
+  and retry limits; spans can be lost during an outage. Restart it with
+  `docker compose --profile traces up -d collector`. The same application test can be run with Loki stopped.
+
+To publish the repeatable DLQ example, run the following from the repository with room in the queue.
+
+```bash
+docker compose exec -T app python - <<'PYTHON'
+import asyncio
+from datetime import UTC, datetime
+from uuid import uuid4
+
+from src.pipeline.broker import RabbitTaskQueue, TaskMessage
+from src.telemetry import telemetry
+from src.web.settings import Settings
+
+async def send() -> None:
+    settings = Settings()
+    telemetry.start("app", settings.version)
+    queue = RabbitTaskQueue(settings)
+    task = TaskMessage(task_id=uuid4(), origin="demo" + chr(0), text="floral", submitted_at=datetime.now(UTC))
+    try:
+        await queue.publish(task)
+        print(task.task_id)
+    finally:
+        await queue.stop()
+        telemetry.stop()
+
+asyncio.run(send())
+PYTHON
+```
+
+### Configuration and operating cost
+
+Ordinary `docker compose up -d` starts the base application. Enable individual signals with
+`--profile logs`, `--profile traces` or `--profile metrics`; `--profile observability` includes Grafana
+and all signals. Start the collectors before recreating already-running application processes
+when switching profiles, because each process discovers its exporters at startup.
+Set `OTEL_SDK_DISABLED=true` to disable both SDK exporters explicitly.
+
+Alloy discovers Docker containers belonging to this Compose project and forwards their stdout to Loki.
+Loki and Tempo support direct links between a log entry and its trace in Grafana.
+JSON logs carry task and trace IDs as searchable fields. Only bounded fields become stream labels.
+OpenTelemetry sends traces and metrics to separate instances of the Collector so each profile can
+run on its own. The trace pipeline limits memory, batches spans and exports them to Tempo.
+The short-lived source pushes metrics before it exits. Prometheus scrapes the metrics collector
+and RabbitMQ's per-queue endpoint every five seconds. IDs remain outside metric labels. See the
+[series estimate and alert rationale](docs/observability-dashboard.md).
+
+The lab samples every new trace so an arbitrary database task can be traced across services.
+Use `OTEL_TRACES_SAMPLER` and `OTEL_TRACES_SAMPLER_ARG` to vary this. At production rates a
+parent-based ratio sampler bounds routine traffic but can discard errors before their outcome
+is known. Tail sampling can retain failed or slow traces if the collector sees all their spans.
+Storage retention is 48 hours. The seven observability services have a combined container memory
+limit of 1,680 MiB, separate from the model, worker and databases.
+
+In the 6,000-task benchmark with four inference threads per worker, a 0.2 s synthetic delay
+and a ready-message limit of 100, a 30 s PromQL window showed 17.56 completions/s with one worker
+and 37.48/s with two (18.72 and 18.76 separately). The corresponding source rates were
+18.20 and 38.12/s. These are snapshots from steady portions of the run, not whole-file averages.
+The source reached the queue limit and backed off. A quorum queue can overshoot the configured
+limit by a message while stopping publishers. See [throughput measurements](artifacts/observability/throughput.csv).
+
+Across the recorded samples, the seven observability containers together used **386–552 MiB**
+as reported by Docker; the observed two-processing-worker snapshot was **406 MiB**.
+[Memory samples](artifacts/observability/memory.csv) count running worker containers, including
+ones still loading the model. Repeat with `docker stats --no-stream` during the batch.
+A 2 GiB Colima VM without swap killed MLflow during the initial scale-up even though the
+observability stack stayed within its own budget. Allow more VM memory (e.g. 4 GiB) for the full
+application or provide swap. Check worker readiness before interpreting a scaling result.
+
+The source published 6,000 tasks and retried 1,614 rejected publication attempts. PostgreSQL
+contained 6,000 completed rows for that batch. A separate failed task produced four error spans
+in one trace before entering the DLQ. Both rules reached Firing, and an API task completed while
+the trace Collector was stopped. Stopping a worker under load logged four in-flight tasks on
+shutdown entry and a clean exit after processing finished. A separate ordinary Compose startup
+with seven application services also processed a task successfully. After a fresh full-profile
+startup on empty volumes, Grafana provisioned all 11 panels automatically.
+
 
 ## Task queue and backpressure
 

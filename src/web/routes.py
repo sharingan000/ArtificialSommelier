@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 
 import asyncpg
 from fastapi import APIRouter, HTTPException, Request, Response, status
+from opentelemetry import trace
 from pydantic import BaseModel
 
 from src.pipeline.broker import (
@@ -17,7 +18,7 @@ from src.pipeline.broker import (
 )
 from src.pipeline.storage import TaskStore
 from src.web.health import ComponentHealth, check_broker, check_postgres
-from src.web.logging import log_event
+from src.web.logging import bind_task, log_event
 from src.web.settings import Settings
 
 DATABASE_ERRORS: tuple[type[Exception], ...] = (
@@ -94,7 +95,7 @@ async def health(request: Request, response: Response) -> HealthResponse:
     for name, component in components.items():
         log_event(
             f"{name}_health",
-            level=logging.WARNING if component.error else logging.INFO,
+            level=logging.WARNING if component.error else logging.DEBUG,
             request_id=request.state.request_id,
             **component.model_dump(),
         )
@@ -131,27 +132,35 @@ async def submit_task(payload: TaskRequest, request: Request, response: Response
     task = TaskMessage(
         task_id=uuid4(), origin="api", text=payload.text, submitted_at=datetime.now(UTC)
     )
-    try:
-        await store.submit(task, partial(queue.publish, task))
-    except QueueFullError as error:
-        retry_after = await queue.retry_after_seconds()
-        log_event(
-            "task_shed",
-            level=logging.WARNING,
-            request_id=request.state.request_id,
-            retry_after_seconds=retry_after,
-        )
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="queue_full",
-            headers={"Retry-After": str(retry_after)},
-        ) from error
-    except QueueUnavailableError as error:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "queue_unavailable") from error
-    except DATABASE_ERRORS as error:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "database_unavailable") from error
-    response.headers["Location"] = f"/api/v1/tasks/{task.task_id}"
-    log_event("task_submitted", request_id=request.state.request_id, task_id=str(task.task_id))
+    request.state.task_id = str(task.task_id)
+    trace.get_current_span().set_attribute("task.id", str(task.task_id))
+    with bind_task(str(task.task_id)):
+        try:
+            await store.submit(task, partial(queue.publish, task))
+        except QueueFullError as error:
+            trace.get_current_span().record_exception(type(error)())
+            retry_after = await queue.retry_after_seconds()
+            log_event(
+                "task_shed",
+                level=logging.WARNING,
+                request_id=request.state.request_id,
+                retry_after_seconds=retry_after,
+            )
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="queue_full",
+                headers={"Retry-After": str(retry_after)},
+            ) from error
+        except QueueUnavailableError as error:
+            trace.get_current_span().record_exception(type(error)())
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "queue_unavailable") from error
+        except DATABASE_ERRORS as error:
+            trace.get_current_span().record_exception(RuntimeError(type(error).__name__))
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "database_unavailable"
+            ) from error
+        response.headers["Location"] = f"/api/v1/tasks/{task.task_id}"
+        log_event("task_submitted", request_id=request.state.request_id, task_id=str(task.task_id))
     return TaskAccepted(task_id=task.task_id)
 
 
@@ -164,6 +173,7 @@ async def submit_task(payload: TaskRequest, request: Request, response: Response
     },
 )
 async def get_task(task_id: UUID, request: Request) -> TaskResponse:
+    request.state.task_id = str(task_id)
     store = cast(TaskStore, request.app.state.task_store)
     try:
         record = await store.find(task_id)
