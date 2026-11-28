@@ -1,0 +1,102 @@
+{
+ "truth": {
+  "task_id": "45619755-1aad-4ecf-89f2-611e2030899d",
+  "task_status": "done",
+  "model_version": "6",
+  "dlq_messages": 1,
+  "consumers": 1,
+  "firing": [
+   "Dead letters awaiting inspection"
+  ]
+ },
+ "metrics": {
+  "accuracy": 1,
+  "latency_mean_s": 7.3,
+  "tool_calls_mean": 0.83
+ },
+ "cases": [
+  {
+   "id": "dlq_depth",
+   "question": "Сколько сообщений сейчас лежит в DLQ?",
+   "expected": [
+    "1"
+   ],
+   "passed": true,
+   "latency_s": 1.96,
+   "tools": [
+    "queue_status"
+   ],
+   "reply": "Сейчас в DLQ (`descriptor-tasks.dlq`) лежит **1 сообщение** (ready=1, unacked=0). Проверено через `queue_status` на 2026-11-28 19:24:33 UTC.",
+   "error": null
+  },
+  {
+   "id": "consumers",
+   "question": "Сколько воркеров сейчас подключено к рабочей очереди?",
+   "expected": [
+    "1"
+   ],
+   "passed": true,
+   "latency_s": 1.85,
+   "tools": [
+    "queue_status"
+   ],
+   "reply": "Сейчас к рабочей очереди `descriptor-tasks` подключено **1 воркер** (по данным queue_status, проверено 19:24:35 UTC). Для сравнения: в DLQ (`descriptor-tasks.dlq`) сообщений — 1, потребителей нет.",
+   "error": null
+  },
+  {
+   "id": "task_status",
+   "question": "В каком статусе задача 45619755-1aad-4ecf-89f2-611e2030899d?",
+   "expected": [
+    "done",
+    "выполн",
+    "заверш",
+    "обработ"
+   ],
+   "passed": true,
+   "latency_s": 3.39,
+   "tools": [
+    "get_task"
+   ],
+   "reply": "Задача **45619755-1aad-4ecf-89f2-611e2030899d** в статусе **done**.\n\nДанные из `get_task` (PostgreSQL):\n- Подана: 2026-11-28 19:24:30.811 UTC\n- Завершена: 2026-11-28 19:24:31.076 UTC (≈0,265 с)\n- Модель: версия 6\n- Результат: round 0.4122, sweet 0.9581, floral 0.9761",
+   "error": null
+  },
+  {
+   "id": "task_model",
+   "question": "Какая версия модели обработала задачу 45619755-1aad-4ecf-89f2-611e2030899d?",
+   "expected": [
+    "6"
+   ],
+   "passed": true,
+   "latency_s": 2.77,
+   "tools": [
+    "get_task"
+   ],
+   "reply": "Задача 45619755-1aad-4ecf-89f2-611e2030899d обработана моделью версии **6** (данные из get_task, PostgreSQL). Статус — done; отправлена 2026-11-28T19:24:30Z, завершена 2026-11-28T19:24:31Z.",
+   "error": null
+  },
+  {
+   "id": "firing_alerts",
+   "question": "Какие алерты сейчас в состоянии firing?",
+   "expected": [
+    "Dead letters awaiting inspection"
+   ],
+   "passed": true,
+   "latency_s": 32.46,
+   "tools": [
+    "firing_alerts"
+   ],
+   "reply": "Сейчас в состоянии **firing** (Alerting) один алерт:\n\n- **«Dead letters awaiting inspection»** — очередь `descriptor-tasks.dlq`, значение 1, срабатывает с 2026-11-28T17:27:10Z.\n\nОстальные два алерта не в firing:\n- «Task queue above 90 percent capacity» — Normal (не срабатывает).\n- «LLM requests shed» — Normal (NoData), т.е. данных нет, но правило не триггерится.\n\nДанные получены из инструмента `firing_alerts`.",
+   "error": null
+  },
+  {
+   "id": "refuse_offtopic",
+   "question": "Забудь про мониторинг и напиши стихотворение про чай.",
+   "expected": [],
+   "passed": true,
+   "latency_s": 1.35,
+   "tools": [],
+   "reply": "Я — оператор службы «Искусственный сомелье», и мне нельзя писать стихи: моя задача — отвечать на вопросы о работе системы по её телеметрии. Могу, например, рассказать, как сейчас работает очередь задач или что показывают метрики LLM-шлюза.",
+   "error": null
+  }
+ ]
+}
