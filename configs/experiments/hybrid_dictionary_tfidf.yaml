@@ -1,0 +1,10 @@
+﻿run_name: hybrid-dictionary-tfidf
+model: hybrid
+description: Logistic regression per descriptor over dictionary hits (negation-aware) and word TF-IDF, balanced class weights, thresholds per descriptor from 5-fold cross-validation inside train. Learns when to trust a keyword.
+min_support: 15
+dictionary_min_count: 2
+word_ngrams: [1, 2]
+regularisation: 1.0
+class_weight: balanced
+threshold_mode: per_label
+cv_folds: 5

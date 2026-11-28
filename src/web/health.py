@@ -5,6 +5,8 @@ from typing import Literal
 import asyncpg
 from pydantic import BaseModel, Field
 
+from src.pipeline.broker import TaskQueue
+
 
 class ComponentHealth(BaseModel):
     status: Literal["ok", "error"]
@@ -40,4 +42,14 @@ async def check_postgres(pool: asyncpg.Pool, timeout_seconds: float) -> Componen
         version=version if error is None else None,
         response_time_ms=round((perf_counter() - started) * 1000, 3),
         error=error,
+    )
+
+
+async def check_broker(queue: TaskQueue) -> ComponentHealth:
+    started = perf_counter()
+    is_reachable = await queue.ping()
+    return ComponentHealth(
+        status="ok" if is_reachable else "error",
+        response_time_ms=round((perf_counter() - started) * 1000, 3),
+        error=None if is_reachable else "unavailable",
     )

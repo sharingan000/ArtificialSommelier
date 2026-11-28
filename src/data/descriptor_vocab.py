@@ -15,6 +15,8 @@ miss plus one spurious term.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 SYNONYMS: dict[str, str] = {
     "fragrant": "aromatic",
     "perfumed": "perfumy",
@@ -63,6 +65,15 @@ SYNONYMS: dict[str, str] = {
     "nut": "nutty",
     "nuts": "nutty",
     "toast": "toasty",
+    "malty": "malt",
+    "minty": "mint",
+    "warm": "warming",
+    "cacao": "cocoa",
+    "lubricating": "slippery",
+    "sticky": "viscous",
+    "heavy": "full body",
+    "coating": "mouth coating",
+    "tropical fruit": "tropical",
 }
 
 PARENT: dict[str, str] = {
@@ -134,6 +145,25 @@ PARENT: dict[str, str] = {
     "pecan": "nutty",
     "almond": "nutty",
     "chestnut": "nutty",
+    "apricot": "stone fruit",
+    "peach": "stone fruit",
+    "plum": "stone fruit",
+    "cherry": "stone fruit",
+    "apple": "fruity",
+    "pear": "fruity",
+    "grape": "fruity",
+    "raisin": "dried fruit",
+    "tropical": "fruity",
+    "mango": "tropical",
+    "pineapple": "tropical",
+    "passion fruit": "tropical",
+    "lychee": "fruity",
+    "longan": "fruity",
+    "citrus peel": "citrus",
+    "lemon peel": "lemon",
+    "toasted rice": "roasted",
+    "oak": "wood",
+    "cedar": "wood",
 }
 
 
@@ -167,6 +197,22 @@ def expand(term: str) -> set[str]:
             break
         seen.add(current)
     return seen
+
+
+def label_set(terms: Iterable[str]) -> set[str]:
+    """Map annotated descriptors onto the canonical label space used for modelling.
+
+    Args:
+        terms: Iterable[str] - descriptors as written by an annotator
+
+    Return:
+        set[str]: canonical forms of every term together with their broader terms
+    """
+    labels: set[str] = set()
+    for term in terms:
+        if term.strip():
+            labels |= expand(term)
+    return labels
 
 
 def compare(left: set[str], right: set[str]) -> tuple[int, int, int]:

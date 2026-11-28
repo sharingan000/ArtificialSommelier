@@ -1,24 +1,176 @@
+x-pipeline-environment: &pipeline-environment
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  OTEL_DISCOVER_COLLECTOR: "true"
+  OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-false}
+  OTEL_TRACES_SAMPLER: ${OTEL_TRACES_SAMPLER:-parentbased_always_on}
+  OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-}
+  OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://collector:4318/v1/traces}
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: ${OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:-http://metrics-collector:4318/v1/metrics}
+  OTEL_RESOURCE_ATTRIBUTES: ${OTEL_RESOURCE_ATTRIBUTES:-deployment.environment.name=development,service.version=local}
+  OTEL_METRIC_EXPORT_INTERVAL: ${OTEL_METRIC_EXPORT_INTERVAL:-5000}
+  APP_DB_HOST: db
+  APP_DB_PORT: "5432"
+  APP_DB_NAME: ${APP_DB_NAME:-sommelier}
+  APP_DB_USER: ${APP_DB_USER:-sommelier}
+  APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+  APP_DB_POOL_SIZE: ${APP_DB_POOL_SIZE:-5}
+  APP_DB_TIMEOUT_SECONDS: ${APP_DB_TIMEOUT_SECONDS:-5}
+  APP_RABBITMQ_URL: amqp://sommelier:${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}@rabbitmq:5672/
+  APP_TASK_QUEUE: ${APP_TASK_QUEUE:-descriptor-tasks}
+  APP_QUEUE_MAX_LENGTH: ${APP_QUEUE_MAX_LENGTH:-100}
+  APP_WORKER_CONCURRENCY: ${APP_WORKER_CONCURRENCY:-4}
+  APP_INFERENCE_DELAY_SECONDS: ${APP_INFERENCE_DELAY_SECONDS:-0.2}
+
+x-collector: &collector
+  image: otel/opentelemetry-collector-contrib:0.137.0
+  networks: [backend]
+  mem_limit: 112m
+  environment:
+    GOMEMLIMIT: 82MiB
+
 services:
   app:
     build: .
     image: artificial-sommelier:local
     environment:
-      APP_DB_HOST: db
-      APP_DB_PORT: "5432"
-      APP_DB_NAME: ${APP_DB_NAME:-sommelier}
-      APP_DB_USER: ${APP_DB_USER:-sommelier}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
-      APP_DB_POOL_SIZE: ${APP_DB_POOL_SIZE:-5}
-      APP_DB_TIMEOUT_SECONDS: ${APP_DB_TIMEOUT_SECONDS:-5}
+      <<: *pipeline-environment
+      OTEL_SERVICE_NAME: ${API_SERVICE_NAME:-app}
+      APP_LLM_BASE_URL: ${APP_LLM_BASE_URL:-}
+      APP_LLM_API_KEY: ${APP_LLM_API_KEY:-}
+      APP_LLM_MODEL: ${APP_LLM_MODEL:-bonsai2-27b}
+      APP_OPERATOR_TOKEN: ${APP_OPERATOR_TOKEN:-}
+      APP_CATALOG_PROFILE_VERSION: ${APP_CATALOG_PROFILE_VERSION:-}
+      APP_GRAFANA_PASSWORD: ${GRAFANA_PASSWORD:-local-grafana-only}
     ports:
       - "127.0.0.1:${WEB_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     networks:
       - backend
     cpus: 1.0
-    mem_limit: 256m
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  worker:
+    build: .
+    image: artificial-sommelier:local
+    command:
+      - uvicorn
+      - src.pipeline.worker:create_worker
+      - --factory
+      - --host=0.0.0.0
+      - --port=8001
+      - --no-access-log
+    environment:
+      <<: *pipeline-environment
+      OTEL_SERVICE_NAME: ${WORKER_SERVICE_NAME:-worker}
+      APP_WORKER_PREFETCH: ${APP_WORKER_PREFETCH:-${APP_WORKER_CONCURRENCY:-4}}
+      APP_MLFLOW_TRACKING_URI: http://mlflow:5000
+      APP_MODEL_NAME: ${APP_MODEL_NAME:-tea-descriptor-extractor}
+      APP_MODEL_ALIAS: ${APP_MODEL_ALIAS:-champion}
+      MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD: "false"
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+      MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"
+      MLFLOW_HTTP_REQUEST_TIMEOUT: "10"
+    ports:
+      - "127.0.0.1:8101-8104:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: on-failure
+    stop_grace_period: 30s
+    cpus: 1.0
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  source:
+    profiles: [tools]
+    image: artificial-sommelier:local
+    build: .
+    entrypoint: ["python", "-m", "src.pipeline.source"]
+    command: ["/app/data/processed/tea_catalog.parquet"]
+    environment:
+      <<: *pipeline-environment
+      OTEL_SERVICE_NAME: ${SOURCE_SERVICE_NAME:-source}
+    volumes:
+      - ./data/processed:/app/data/processed:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks: [backend]
+    healthcheck:
+      disable: true
+    mem_limit: 512m
+
+  indexer:
+    profiles: [tools]
+    image: artificial-sommelier:local
+    build: .
+    entrypoint: ["python", "-m", "src.recommend.index_catalog"]
+    command: ["/app/data/processed/tea_catalog.parquet"]
+    environment:
+      <<: *pipeline-environment
+      OTEL_SERVICE_NAME: indexer
+      APP_MLFLOW_TRACKING_URI: http://mlflow:5000
+      APP_MODEL_NAME: ${APP_MODEL_NAME:-tea-descriptor-extractor}
+      APP_MODEL_ALIAS: ${APP_MODEL_ALIAS:-champion}
+      MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD: "false"
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+    volumes:
+      - ./data/processed:/app/data/processed:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+    networks: [backend]
+    healthcheck:
+      disable: true
+    mem_limit: 768m
+
+  rabbitmq:
+    image: rabbitmq:4.3.5-management-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: sommelier
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./observability/rabbitmq-enabled-plugins:/etc/rabbitmq/enabled_plugins:ro
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    cpus: 1.0
+    mem_limit: 512m
     logging:
       driver: json-file
       options:
@@ -48,8 +200,219 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  mlflow:
+    build: docker/mlflow
+    image: artificial-sommelier-mlflow:local
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --workers=1
+      - --artifacts-destination=s3://mlflow-artifacts
+      - --serve-artifacts
+      - --allowed-hosts=mlflow,mlflow:5000,localhost,localhost:5000,127.0.0.1,127.0.0.1:5000
+    environment:
+      MLFLOW_S3_ENDPOINT_URL: http://artifact-store:8333
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
+      MLFLOW_BACKEND_STORE_URI: postgresql+psycopg://mlflow:${MLFLOW_DB_PASSWORD:?Set MLFLOW_DB_PASSWORD in .env}@mlflow-db:5432/mlflow
+      AWS_ACCESS_KEY_ID: ${ARTIFACT_STORE_ACCESS_KEY:?Set ARTIFACT_STORE_ACCESS_KEY in .env}
+      AWS_SECRET_ACCESS_KEY: ${ARTIFACT_STORE_SECRET_KEY:?Set ARTIFACT_STORE_SECRET_KEY in .env}
+      AWS_DEFAULT_REGION: us-east-1
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    depends_on:
+      mlflow-db:
+        condition: service_healthy
+      artifact-store:
+        condition: service_healthy
+    networks:
+      - backend
+      - mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    cpus: 1.0
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  mlflow-db:
+    image: postgres:17.11-bookworm
+    environment:
+      POSTGRES_DB: mlflow
+      POSTGRES_USER: mlflow
+      POSTGRES_PASSWORD: ${MLFLOW_DB_PASSWORD:?Set MLFLOW_DB_PASSWORD in .env}
+    volumes:
+      - mlflow_db_data:/var/lib/postgresql/data
+    networks:
+      - mlflow
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    cpus: 1.0
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  artifact-store:
+    image: chrislusf/seaweedfs:4.48
+    command:
+      - mini
+      - -dir=/data
+      - -bucket=mlflow-artifacts
+      - -webdav=false
+      - -admin.ui=false
+    environment:
+      AWS_ACCESS_KEY_ID: ${ARTIFACT_STORE_ACCESS_KEY:?Set ARTIFACT_STORE_ACCESS_KEY in .env}
+      AWS_SECRET_ACCESS_KEY: ${ARTIFACT_STORE_SECRET_KEY:?Set ARTIFACT_STORE_SECRET_KEY in .env}
+    volumes:
+      - artifact_store_data:/data
+    networks:
+      - mlflow
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8333/healthz >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    cpus: 1.0
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  loki:
+    profiles: [logs, observability]
+    image: grafana/loki:3.5.8
+    command: ["-config.file=/etc/loki/config.yaml"]
+    volumes:
+      - ./observability/loki.yaml:/etc/loki/config.yaml:ro
+      - loki_data:/loki
+    ports: ["127.0.0.1:${LOKI_PORT:-3100}:3100"]
+    networks: [backend]
+    mem_limit: 256m
+    environment:
+      GOMEMLIMIT: 190MiB
+    healthcheck:
+      test: ["CMD", "/busybox/wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3100/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 25s
+
+  alloy:
+    profiles: [logs, observability]
+    image: grafana/alloy:v1.11.3
+    command: ["run", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME}
+      GOMEMLIMIT: 120MiB
+    volumes:
+      - ./observability/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy_positions:/var/lib/alloy/data
+    networks: [backend]
+    mem_limit: 160m
+
+  tempo:
+    profiles: [traces, observability]
+    image: grafana/tempo:2.8.2
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./observability/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo_data:/var/tempo
+    ports: ["127.0.0.1:${TEMPO_PORT:-3200}:3200"]
+    networks: [backend]
+    mem_limit: 512m
+    restart: "on-failure:3"
+    environment:
+      GOMEMLIMIT: 190MiB
+    healthcheck:
+      test: ["CMD", "/busybox/wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3200/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  collector:
+    <<: *collector
+    profiles: [traces, observability]
+    command: ["--config=file:/etc/otel/common.yaml", "--config=file:/etc/otel/traces.yaml"]
+    volumes:
+      - ./observability/collector.yaml:/etc/otel/common.yaml:ro
+      - ./observability/traces.yaml:/etc/otel/traces.yaml:ro
+
+  metrics-collector:
+    <<: *collector
+    profiles: [metrics, observability]
+    command: ["--config=file:/etc/otel/common.yaml", "--config=file:/etc/otel/metrics.yaml"]
+    volumes:
+      - ./observability/collector.yaml:/etc/otel/common.yaml:ro
+      - ./observability/metrics.yaml:/etc/otel/metrics.yaml:ro
+
+  prometheus:
+    profiles: [metrics, observability]
+    image: prom/prometheus:v3.6.0
+    restart: "on-failure:3"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=2d
+    volumes:
+      - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    networks: [backend]
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD", "promtool", "check", "ready", "--url=http://127.0.0.1:9090"]
+      interval: 5s
+      retries: 12
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:12.2.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-local-grafana-only}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
+    networks: [backend]
+    mem_limit: 336m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      retries: 12
+      start_period: 20s
+
 networks:
   backend:
+  mlflow:
 
 volumes:
   postgres_data:
+  rabbitmq_data:
+  mlflow_db_data:
+  artifact_store_data:
+  loki_data:
+  alloy_positions:
+  tempo_data:
+  prometheus_data:
+  grafana_data:

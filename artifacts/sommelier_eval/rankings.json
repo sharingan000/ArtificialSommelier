@@ -1,0 +1,1014 @@
+{
+ "q01": {
+  "hybrid_v5": [
+   "white2tea.com:osmanthus-oolong",
+   "harney.com:osmanthus-oolong",
+   "teahabitat.com:2022-gui-hua-xiang-osmanthus-flower-fragrance"
+  ],
+  "profiles_only_v5": [
+   "yunnansourcing.com:mojun-fu-cha-just-fu-cha-fu-brick-tea-in-tea-bags",
+   "teahabitat.com:2022-gui-hua-xiang-osmanthus-flower-fragrance",
+   "harney.com:osmanthus-oolong"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler",
+   "artoftea.com:2qt-iced-tea-pouches-summer-peach"
+  ],
+  "tfidf_baseline": [
+   "white2tea.com:osmanthus-oolong",
+   "harney.com:osmanthus-oolong",
+   "pekoetea.co.uk:huang-jin-gui-yellow-gold-oolong-tea"
+  ]
+ },
+ "q02": {
+  "hybrid_v5": [
+   "yunomi.life:mannen-momo-matcha-japanese-peach-matcha",
+   "teahabitat.com:2025-mi-tao-xiang-honey-peach-2-oz-copy",
+   "what-cha.com:vietnam-gui-fei-oolong-tea"
+  ],
+  "profiles_only_v5": [
+   "yunomi.life:mannen-momo-matcha-japanese-peach-matcha",
+   "yunnansourcing.com:2017-bao-he-xiang-peach-cake-raw-pu-erh-tea",
+   "teahabitat.com:2025-mi-tao-xiang-honey-peach-2-oz-copy"
+  ],
+  "hybrid_v6": [
+   "yunomi.life:mannen-momo-matcha-japanese-peach-matcha",
+   "teahabitat.com:2025-mi-tao-xiang-honey-peach-2-oz-copy",
+   "what-cha.com:vietnam-gui-fei-oolong-tea"
+  ],
+  "tfidf_baseline": [
+   "yunomi.life:mannen-momo-matcha-japanese-peach-matcha",
+   "teaforte.com:green-mango-peach-tea",
+   "teaforte.com:iced-green-mango-peach"
+  ]
+ },
+ "q03": {
+  "hybrid_v5": [
+   "white2tea.com:2018-green-hype",
+   "white2tea.com:2024-green-hype-minis",
+   "farmerleaf.com:spring-2020-jingmai-ai-ban"
+  ],
+  "profiles_only_v5": [
+   "white2tea.com:2022-dangerfield",
+   "white2tea.com:2018-green-hype",
+   "farmerleaf.com:spring-2020-jingmai-ai-ban"
+  ],
+  "hybrid_v6": [
+   "white2tea.com:2018-green-hype",
+   "white2tea.com:2024-green-hype-minis",
+   "farmerleaf.com:spring-2020-jingmai-ai-ban"
+  ],
+  "tfidf_baseline": [
+   "white2tea.com:2017-farmer-direct-tea-fdt",
+   "what-cha.com:taiwan-yu-chi-assam-black-tea",
+   "white2tea.com:2018-green-hype"
+  ]
+ },
+ "q04": {
+  "hybrid_v5": [
+   "artoftea.com:dark-chocolate-peppermint",
+   "thewhistlingkettle.com:pistachio-white-chocolate",
+   "artoftea.com:aztec-spice"
+  ],
+  "profiles_only_v5": [
+   "farmerleaf.com:spring-2022-yingpan-shan-black",
+   "artoftea.com:dark-chocolate-peppermint-eco-pyramid-teabags",
+   "harney.com:nutcracker-tin-of-30-sachets"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:dark-chocolate-peppermint",
+   "thewhistlingkettle.com:pistachio-white-chocolate",
+   "artoftea.com:aztec-spice"
+  ],
+  "tfidf_baseline": [
+   "teaforte.com:oolong-creme",
+   "thewhistlingkettle.com:pistachio-white-chocolate",
+   "harney.com:decaf-chocolate-tea"
+  ]
+ },
+ "q05": {
+  "hybrid_v5": [
+   "bellocq.com:2006-mengsong-raw-357g-cake",
+   "yunnansourcing.com:2003-tian-di-ren-7572-ripe-pu-erh-tea-cake",
+   "yunnansourcing.com:2025-yunnan-sourcing-autumn-forest-tea-cha-hua-raw-pu-erh-tea-cake"
+  ],
+  "profiles_only_v5": [
+   "yunnansourcing.com:2025-yunnan-sourcing-xi-niu-tang-pasha-raw-pu-erh-tea-cake",
+   "bellocq.com:2006-mengsong-raw-357g-cake",
+   "yunnansourcing.com:three-cranes-classic-0211-special-grade-liu-bao-tea"
+  ],
+  "hybrid_v6": [
+   "bellocq.com:2006-mengsong-raw-357g-cake",
+   "yunnansourcing.com:2003-tian-di-ren-7572-ripe-pu-erh-tea-cake",
+   "yunnansourcing.com:2025-yunnan-sourcing-autumn-forest-tea-cha-hua-raw-pu-erh-tea-cake"
+  ],
+  "tfidf_baseline": [
+   "bellocq.com:2006-mengsong-raw-357g-cake",
+   "yunnansourcing.com:2003-xiao-tai-camphor-tuo-ripe-pu-erh-tea",
+   "yunnansourcing.com:2003-tian-di-ren-7572-ripe-pu-erh-tea-cake"
+  ]
+ },
+ "q06": {
+  "hybrid_v5": [
+   "yunomi.life:takeo-tea-farm-spring-sencha-green-tea-bags-2g-x-15-bags",
+   "what-cha.com:korea-jukro-jungjak-semi-wild-green-tea",
+   "what-cha.com:japan-yame-kuma-sencha-yabukita-green-tea"
+  ],
+  "profiles_only_v5": [
+   "bellocq.com:hibari-matcha",
+   "yunnansourcing.com:premium-grade-anxi-ben-shan-oolong-tea",
+   "what-cha.com:korea-jukro-jungjak-semi-wild-green-tea"
+  ],
+  "hybrid_v6": [
+   "yunomi.life:takeo-tea-farm-spring-sencha-green-tea-bags-2g-x-15-bags",
+   "what-cha.com:japan-yame-kuma-sencha-yabukita-green-tea",
+   "what-cha.com:korea-jukro-jungjak-semi-wild-green-tea"
+  ],
+  "tfidf_baseline": [
+   "what-cha.com:japan-basic-fukamushi-sencha-green-tea",
+   "what-cha.com:taiwan-sencha-green-tea",
+   "artoftea.com:sencha"
+  ]
+ },
+ "q07": {
+  "hybrid_v5": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "rishi-tea.com:schisandra-berry-sparkling-botanicals",
+   "rishi-tea.com:organic-cranberry-yuzu-herbal-teabag-sachets"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "rishi-tea.com:organic-hibiscus-berry-herbal-tea",
+   "pekoetea.co.uk:cloud-catcher-fruit-infusion"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "rishi-tea.com:schisandra-berry-sparkling-botanicals",
+   "thewhistlingkettle.com:gojiberry-blueberry-pomegranate"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "rishi-tea.com:schisandra-berry-sparkling-botanicals",
+   "rishi-tea.com:organic-cranberry-yuzu-herbal-teabag-sachets"
+  ]
+ },
+ "q08": {
+  "hybrid_v5": [
+   "teaforte.com:jasmine-green",
+   "what-cha.com:china-jasmine-dragon-pearls-green-tea",
+   "rishi-tea.com:organic-moonlight-jasmine-green-tea"
+  ],
+  "profiles_only_v5": [
+   "yunomi.life:yoshida-tea-garden-sashimacha-izumi-first-flush-single-cultivar-black-tea",
+   "davidstea.com:organic-silk-dragon-jasmine-tea-1-kg-bag-w",
+   "yunomi.life:nakazen-jasmine-tea-sanpin-cha"
+  ],
+  "hybrid_v6": [
+   "teaforte.com:jasmine-green",
+   "teahabitat.com:2024-floral-aroma-wild-harvest-fujian-black-tea-2-oz-copy",
+   "rishi-tea.com:blue-jasmine-green-tea"
+  ],
+  "tfidf_baseline": [
+   "teaforte.com:jasmine-green",
+   "what-cha.com:china-jasmine-dragon-pearls-green-tea",
+   "artoftea.com:jasmine-reserve"
+  ]
+ },
+ "q09": {
+  "hybrid_v5": [
+   "yunnansourcing.com:10-years-aged-rhyme-ripe-pu-erh-tea-cake",
+   "harney.com:strawberry-milkshake-tin-of-30-sachets",
+   "thewhistlingkettle.com:milk-oolong"
+  ],
+  "profiles_only_v5": [
+   "yunnansourcing.com:10-years-aged-rhyme-ripe-pu-erh-tea-cake",
+   "yunnansourcing.com:meng-song-village-emperors-golden-pu-erh-ripe-pu-erh-tea",
+   "harney.com:creamy-chai-gift"
+  ],
+  "hybrid_v6": [
+   "what-cha.com:taiwan-ali-shan-jin-xuan-oolong-tea",
+   "thewhistlingkettle.com:vanilla-cream",
+   "what-cha.com:japan-obubu-kabuse-sencha-green-tea"
+  ],
+  "tfidf_baseline": [
+   "what-cha.com:taiwan-ali-shan-jin-xuan-oolong-tea",
+   "what-cha.com:vietnam-red-buffalo-oolong-tea",
+   "thewhistlingkettle.com:taffy-apple"
+  ]
+ },
+ "q10": {
+  "hybrid_v5": [
+   "davidstea.com:passionfruit-lychee-tea",
+   "teaforte.com:black-lychee",
+   "yunnansourcing.com:jing-gu-white-pekoe-silver-needles-white-tea"
+  ],
+  "profiles_only_v5": [
+   "davidstea.com:passionfruit-lychee-tea",
+   "yunnansourcing.com:high-mountain-red-ai-lao-mountain-black-tea",
+   "yunnansourcing.com:jing-gu-white-pekoe-silver-needles-white-tea"
+  ],
+  "hybrid_v6": [
+   "what-cha.com:kenya-purple-zebra-white-tea",
+   "teaforte.com:mystic-acai",
+   "teaforte.com:tropical-passion-flower"
+  ],
+  "tfidf_baseline": [
+   "teaforte.com:black-lychee",
+   "harney.com:lychee",
+   "davidstea.com:passionfruit-lychee-tea"
+  ]
+ },
+ "q11": {
+  "hybrid_v5": [
+   "harney.com:schitts-creek-tropical-green",
+   "what-cha.com:georgia-imereti-elegant-black-tea",
+   "goldentipstea.com:summer-melody-second-flush-darjeeling-black-tea"
+  ],
+  "profiles_only_v5": [
+   "goldentipstea.com:golden-orange-pekoe-loose-leaf-tea",
+   "harney.com:citrus-blend",
+   "harney.com:decaf-ceylon-50-teabag-box"
+  ],
+  "hybrid_v6": [
+   "harney.com:schitts-creek-tropical-green",
+   "harney.com:harsha",
+   "vahdam.com:2026-jungpana-muscatel-darjeeling-second-flush-black-tea-dj-116"
+  ],
+  "tfidf_baseline": [
+   "what-cha.com:china-yunnan-silver-needle-white-tea",
+   "harney.com:schitts-creek-tropical-green",
+   "what-cha.com:tanzania-sakare-gold-black-tea"
+  ]
+ },
+ "q12": {
+  "hybrid_v5": [
+   "bellocq.com:royal-golden-yunnan",
+   "yunnansourcing.com:2016-menghai-year-of-the-monkey-raw-pu-erh-tea-cake",
+   "harney.com:safari-breakfast"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:classic-black-award-winning",
+   "goldentipstea.com:english-breakfast-tea-tin-can",
+   "harney.com:special-english-breakfast"
+  ],
+  "hybrid_v6": [
+   "bellocq.com:royal-golden-yunnan",
+   "goldentipstea.com:green-fusion-loose-leaf-fine-green-tea",
+   "yunnansourcing.com:2016-menghai-year-of-the-monkey-raw-pu-erh-tea-cake"
+  ],
+  "tfidf_baseline": [
+   "teaforte.com:oolong-creme",
+   "teaforte.com:sweet-orange-spice",
+   "goldentipstea.com:green-fusion-loose-leaf-fine-green-tea"
+  ]
+ },
+ "q13": {
+  "hybrid_v5": [
+   "artoftea.com:aztec-spice",
+   "artoftea.com:dark-chocolate-peppermint",
+   "bellocq.com:golden-pu-erh"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:aztec-spice",
+   "artoftea.com:dark-chocolate-peppermint",
+   "bellocq.com:golden-pu-erh"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:aztec-spice",
+   "artoftea.com:dark-chocolate-peppermint",
+   "bellocq.com:golden-pu-erh"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:aztec-spice",
+   "artoftea.com:naked-pu-erh",
+   "bellocq.com:golden-pu-erh"
+  ]
+ },
+ "q14": {
+  "hybrid_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler",
+   "artoftea.com:2qt-iced-tea-pouches-summer-peach"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "artoftea.com:white-winter-chai",
+   "artoftea.com:pumpkin-spice-chai"
+  ]
+ },
+ "q15": {
+  "hybrid_v5": [
+   "what-cha.com:taiwan-four-seasons-jasmine-oolong-tea",
+   "goldentipstea.com:herbyoga-nirvana-floral-bliss-herbal-tea",
+   "what-cha.com:japan-benifuuki-oolong-tea"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:antiquity-age-blend",
+   "harney.com:ti-quan-yin-spring-floral",
+   "kusmitea.com:darjeeling-n-37"
+  ],
+  "hybrid_v6": [
+   "what-cha.com:taiwan-four-seasons-jasmine-oolong-tea",
+   "what-cha.com:taiwan-wenshan-baozhong-oolong-tea",
+   "rishi-tea.com:blue-jasmine-green-tea"
+  ],
+  "tfidf_baseline": [
+   "what-cha.com:taiwan-four-seasons-jasmine-oolong-tea",
+   "goldentipstea.com:herbyoga-nirvana-floral-bliss-herbal-tea",
+   "what-cha.com:japan-benifuuki-oolong-tea"
+  ]
+ },
+ "q16": {
+  "hybrid_v5": [
+   "rishi-tea.com:organic-spicy-masala-chai-tea",
+   "rishi-tea.com:organic-ginger-herbal-tea",
+   "yunnansourcing.com:2005-luxi-wantong-ye-sheng-cha-raw-pu-erh-tea-melon-tuo"
+  ],
+  "profiles_only_v5": [
+   "harney.com:calm-8-ct-sachets-turmeric-ginger-9-mg",
+   "harney.com:wild-spiced-ceylon",
+   "rishi-tea.com:organic-turmeric-ginger-chai-caffeine-free-concentrate"
+  ],
+  "hybrid_v6": [
+   "rishi-tea.com:organic-spicy-masala-chai-tea",
+   "yunnansourcing.com:2005-luxi-wantong-ye-sheng-cha-raw-pu-erh-tea-melon-tuo",
+   "davidstea.com:organic-super-ginger-tea-pack-of-25-sachets-w"
+  ],
+  "tfidf_baseline": [
+   "rishi-tea.com:organic-spicy-masala-chai-tea",
+   "teaforte.com:ginger-snap",
+   "yunnansourcing.com:2005-luxi-wantong-ye-sheng-cha-raw-pu-erh-tea-melon-tuo"
+  ]
+ },
+ "q17": {
+  "hybrid_v5": [
+   "teaforte.com:serenity-tea",
+   "teaforte.com:wild-berry-hibiscus-tea",
+   "pekoetea.co.uk:berry-hibiscus-fruit-infusion"
+  ],
+  "profiles_only_v5": [
+   "teaforte.com:tea-forte-select-blueberry-merlot-tea",
+   "rishi-tea.com:organic-raspberry-green-tea",
+   "davidstea.com:organic-super-fruit-matcha"
+  ],
+  "hybrid_v6": [
+   "teaforte.com:serenity-tea",
+   "teaforte.com:wild-berry-hibiscus-tea",
+   "pekoetea.co.uk:berry-hibiscus-fruit-infusion"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "teaforte.com:serenity-tea",
+   "teaforte.com:wild-berry-hibiscus-tea"
+  ]
+ },
+ "q18": {
+  "hybrid_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler",
+   "artoftea.com:2qt-iced-tea-pouches-summer-peach"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "artoftea.com:white-winter-chai",
+   "artoftea.com:pumpkin-spice-chai"
+  ]
+ },
+ "q19": {
+  "hybrid_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler",
+   "artoftea.com:2qt-iced-tea-pouches-summer-peach"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "artoftea.com:white-winter-chai",
+   "artoftea.com:pumpkin-spice-chai"
+  ]
+ },
+ "q20": {
+  "hybrid_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler",
+   "artoftea.com:2qt-iced-tea-pouches-summer-peach"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "artoftea.com:white-winter-chai",
+   "artoftea.com:pumpkin-spice-chai"
+  ]
+ },
+ "q21": {
+  "hybrid_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler",
+   "artoftea.com:2qt-iced-tea-pouches-summer-peach"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "artoftea.com:white-winter-chai",
+   "artoftea.com:pumpkin-spice-chai"
+  ]
+ },
+ "q22": {
+  "hybrid_v5": [
+   "teaforte.com:serenity-tea",
+   "rishi-tea.com:schisandra-berry-sparkling-botanicals",
+   "thewhistlingkettle.com:gojiberry-blueberry-pomegranate"
+  ],
+  "profiles_only_v5": [
+   "teaforte.com:tea-forte-select-blueberry-merlot-tea",
+   "rishi-tea.com:organic-raspberry-green-tea",
+   "davidstea.com:organic-super-fruit-matcha"
+  ],
+  "hybrid_v6": [
+   "teaforte.com:serenity-tea",
+   "rishi-tea.com:schisandra-berry-sparkling-botanicals",
+   "thewhistlingkettle.com:matcha-strawberry"
+  ],
+  "tfidf_baseline": [
+   "teaforte.com:serenity-tea",
+   "rishi-tea.com:schisandra-berry-sparkling-botanicals",
+   "white2tea.com:berry-malt-black"
+  ]
+ },
+ "q23": {
+  "hybrid_v5": [
+   "what-cha.com:india-darjeeling-2nd-flush-kanchaan-view-china-black-tea",
+   "teaforte.com:african-solstice-tea",
+   "vahdam.com:maharaja-earl-grey-oolong-tea"
+  ],
+  "profiles_only_v5": [
+   "essenceoftea.com:2012-xiangming-gudianman-mangzhi",
+   "teaforte.com:gourmet-tea-herbal-tea-african-solstice-one-pound-loose-tea-pouch-14369",
+   "teaforte.com:gourmet-tea-herbal-tea-african-solstice-pyramid-5ct-16462-py5"
+  ],
+  "hybrid_v6": [
+   "what-cha.com:india-darjeeling-2nd-flush-kanchaan-view-china-black-tea",
+   "ippodotea.com:shincha-2026-gyokuro-set",
+   "vahdam.com:maharaja-earl-grey-oolong-tea"
+  ],
+  "tfidf_baseline": [
+   "vahdam.com:maharaja-earl-grey-oolong-tea",
+   "what-cha.com:japan-benifuuki-black-tea",
+   "what-cha.com:china-yunnan-moonlight-white-tea"
+  ]
+ },
+ "q24": {
+  "hybrid_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2-qt-iced-tea-pouches-rose-black",
+   "artoftea.com:2qt-iced-tea-pouches-garden-of-eden"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler",
+   "artoftea.com:2qt-iced-tea-pouches-summer-peach"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "artoftea.com:white-winter-chai",
+   "artoftea.com:pumpkin-spice-chai"
+  ]
+ },
+ "q25": {
+  "hybrid_v5": [
+   "artoftea.com:orchid-oolong",
+   "yunnansourcing.com:wu-yi-shan-hua-xiang-da-hong-pao-rock-oolong-tea",
+   "yunnansourcing.com:light-roast-gao-cong-shui-xian-rock-oolong-tea"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:orchid-oolong-eco-pyramid-teabags",
+   "yunnansourcing.com:middle-mountain-zhu-ye-bamboo-leaf-dan-cong-oolong-tea",
+   "yunnansourcing.com:middle-mountain-saturn-peach-aroma-dan-cong-oolong-tea"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:orchid-oolong",
+   "yunnansourcing.com:light-roast-gao-cong-shui-xian-rock-oolong-tea",
+   "yunnansourcing.com:wu-yi-shan-qi-lan-rock-oolong-tea"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:orchid-oolong",
+   "yunnansourcing.com:honey-orchid-mi-lan-xiang-dan-cong-oolong-tea",
+   "yunnansourcing.com:traditional-roast-honey-orchid-aroma-dan-cong-oolong-tea"
+  ]
+ },
+ "q26": {
+  "hybrid_v5": [
+   "yunnansourcing.com:2014-mengku-mu-ye-chun-3-years-aged-ripe-pu-erh-tea-brick",
+   "yunnansourcing.com:2026-yunnan-sourcing-black-tortoise-agarwood-leaf-ripe-pu-erh-tea-cake",
+   "yunnansourcing.com:5-years-aged-menghai-grade-3-ripe-loose-leaf-pu-erh-tea"
+  ],
+  "profiles_only_v5": [
+   "yunnansourcing.com:2014-mengku-mu-ye-chun-3-years-aged-ripe-pu-erh-tea-brick",
+   "yunnansourcing.com:2026-yunnan-sourcing-sunset-ripe-pu-erh-tea-cake",
+   "yunnansourcing.com:5-years-aged-menghai-grade-3-ripe-loose-leaf-pu-erh-tea"
+  ],
+  "hybrid_v6": [
+   "yunnansourcing.com:2014-mengku-mu-ye-chun-3-years-aged-ripe-pu-erh-tea-brick",
+   "yunnansourcing.com:2026-yunnan-sourcing-black-tortoise-agarwood-leaf-ripe-pu-erh-tea-cake",
+   "yunnansourcing.com:5-years-aged-menghai-grade-3-ripe-loose-leaf-pu-erh-tea"
+  ],
+  "tfidf_baseline": [
+   "yunnansourcing.com:2026-yunnan-sourcing-black-tortoise-agarwood-leaf-ripe-pu-erh-tea-cake",
+   "yunnansourcing.com:2024-yunnan-sourcing-mengku-xiao-hu-sai-ripe-pu-erh-tea-cake",
+   "what-cha.com:2014-vietsun-ha-giang-ripe-puerh-cake"
+  ]
+ },
+ "q27": {
+  "hybrid_v5": [
+   "yunnansourcing.com:2026-yunnan-sourcing-jiu-tai-po-bai-cha-old-arbor-white-tea-cake",
+   "yunnansourcing.com:2026-yunnan-sourcing-mengku-gu-shu-bai-cha-white-tea-cake",
+   "thewhistlingkettle.com:jasmine-silver-needle"
+  ],
+  "profiles_only_v5": [
+   "yunnansourcing.com:2025-yunnan-sourcing-silver-label-wild-arbor-white-tea-mini-cakes",
+   "yunnansourcing.com:2026-yunnan-sourcing-mengku-gu-shu-bai-cha-white-tea-cake",
+   "thewhistlingkettle.com:jasmine-silver-needle"
+  ],
+  "hybrid_v6": [
+   "what-cha.com:malawi-bvumbwe-peony-white-tea",
+   "yunnansourcing.com:2026-yunnan-sourcing-mengku-gu-shu-bai-cha-white-tea-cake",
+   "yunnansourcing.com:2026-yunnan-sourcing-jiu-tai-po-bai-cha-old-arbor-white-tea-cake"
+  ],
+  "tfidf_baseline": [
+   "bellocq.com:jasmine-silver-needle-tea",
+   "yunnansourcing.com:2026-yunnan-sourcing-jiu-tai-po-bai-cha-old-arbor-white-tea-cake",
+   "what-cha.com:nepal-silver-needle-white-tea"
+  ]
+ },
+ "q28": {
+  "hybrid_v5": [
+   "thewhistlingkettle.com:vanilla-rooibos",
+   "harney.com:paris-herbal",
+   "davidstea.com:organic-earl-of-lavender-tea"
+  ],
+  "profiles_only_v5": [
+   "harney.com:paris-herbal",
+   "davidstea.com:organic-earl-of-lavender-tea",
+   "bellocq.com:childrens-tea"
+  ],
+  "hybrid_v6": [
+   "thewhistlingkettle.com:vanilla-rooibos",
+   "harney.com:paris-herbal",
+   "davidstea.com:organic-earl-of-lavender-tea"
+  ],
+  "tfidf_baseline": [
+   "thewhistlingkettle.com:vanilla-rooibos",
+   "harney.com:paris-herbal",
+   "thewhistlingkettle.com:honeybush-cider"
+  ]
+ },
+ "q29": {
+  "hybrid_v5": [
+   "rishi-tea.com:organic-matcha-gyokuro-green-tea",
+   "harney.com:unjonotomo-matcha",
+   "thewhistlingkettle.com:premium-matcha-50g"
+  ],
+  "profiles_only_v5": [
+   "harney.com:unjonotomo-matcha",
+   "thewhistlingkettle.com:premium-matcha-50g",
+   "rishi-tea.com:organic-matcha-gyokuro-green-tea"
+  ],
+  "hybrid_v6": [
+   "rishi-tea.com:organic-matcha-gyokuro-green-tea",
+   "ippodotea.com:seiun",
+   "harney.com:unjonotomo-matcha"
+  ],
+  "tfidf_baseline": [
+   "rishi-tea.com:organic-matcha-gyokuro-green-tea",
+   "ippodotea.com:kuon-eternity",
+   "rishi-tea.com:matcha-asahi"
+  ]
+ },
+ "q30": {
+  "hybrid_v5": [
+   "yunnansourcing.com:2006-yao-xiang-aged-liu-bao-tea",
+   "essenceoftea.com:2009-wuzhou-big-leaf-liu-bao-1",
+   "essenceoftea.com:1980-vive-aged-liubao"
+  ],
+  "profiles_only_v5": [
+   "essenceoftea.com:1980-vive-aged-liubao",
+   "yunnansourcing.com:1998-raw-basket-aged-133-liu-bao-tea",
+   "essenceoftea.com:2009-wuzhou-big-leaf-liu-bao-1"
+  ],
+  "hybrid_v6": [
+   "yunomi.life:starry-night-leo-cinnamon-wood-smoked-black-tea",
+   "teahabitat.com:2000-aged-liu-bao-2-oz",
+   "essenceoftea.com:1980-vive-aged-liubao"
+  ],
+  "tfidf_baseline": [
+   "yunnansourcing.com:2006-yao-xiang-aged-liu-bao-tea",
+   "yunnansourcing.com:2009-ginseng-aroma-te-ji-grade-liu-bao-tea",
+   "essenceoftea.com:2009-wuzhou-big-leaf-liu-bao-1"
+  ]
+ },
+ "q31": {
+  "hybrid_v5": [
+   "vahdam.com:2026-jungpana-muscatel-darjeeling-second-flush-black-tea-dj-116",
+   "teabox.com:teabox-classic-summer-darjeeling-muscatel-black",
+   "what-cha.com:india-darjeeling-2020-second-flush-rohini-china-muscatel-black-tea"
+  ],
+  "profiles_only_v5": [
+   "goldentipstea.com:pride-of-darjeeling-rare-second-flush-tea-pinewood-box",
+   "teabox.com:darjeeling-jungpana-spring-chinary-black",
+   "teabox.com:teabox-classic-summer-darjeeling-muscatel-black"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2qt-iced-tea-pouches-summer-peach",
+   "artoftea.com:apple-pie",
+   "artoftea.com:artisan-tea-tin-earl-grey-vanilla"
+  ],
+  "tfidf_baseline": [
+   "vahdam.com:2026-jungpana-muscatel-darjeeling-second-flush-black-tea-dj-116",
+   "goldentipstea.com:giddapahar-muscatel-flash-darjeeling-tea-second-flush-2026",
+   "goldentipstea.com:sungma-muscatel-summer-sonata-darjeeling-tea-second-flush-2026"
+  ]
+ },
+ "q32": {
+  "hybrid_v5": [
+   "harney.com:yuzu-sencha",
+   "what-cha.com:china-zhejiang-anji-bai-cha-green-tea",
+   "artoftea.com:liquid-jade-award-winning"
+  ],
+  "profiles_only_v5": [
+   "harney.com:yuzu-sencha",
+   "harney.com:citron-green-50-sachet-bag",
+   "artoftea.com:liquid-jade-award-winning"
+  ],
+  "hybrid_v6": [
+   "what-cha.com:china-zhejiang-anji-bai-cha-green-tea",
+   "harney.com:organic-green-citrus-ginkgo-50-sachet-bag",
+   "harney.com:organic-green-w-citrus-ginkgo-iced-tea-1"
+  ],
+  "tfidf_baseline": [
+   "yunomi.life:islands-spring-yuzu-citrus-sencha-green-tea",
+   "harney.com:yuzu-sencha",
+   "rishi-tea.com:organic-yuzu-peach-teabag-sachets-50-count"
+  ]
+ },
+ "q33": {
+  "hybrid_v5": [
+   "teaforte.com:oolong-creme",
+   "what-cha.com:taiwan-dong-ding-oolong-tea",
+   "what-cha.com:hong-kong-heavy-roasted-three-stamp-shui-xian-oolong-tea"
+  ],
+  "profiles_only_v5": [
+   "yunnansourcing.com:medium-roast-premium-aa-grade-ben-shan-varietal-oolong-tea",
+   "what-cha.com:china-yunnan-jingmai-light-roast-oolong-tea",
+   "what-cha.com:taiwan-dong-ding-oolong-tea"
+  ],
+  "hybrid_v6": [
+   "what-cha.com:hong-kong-heavy-roasted-three-stamp-shui-xian-oolong-tea",
+   "what-cha.com:taiwan-dong-ding-oolong-tea",
+   "yunnansourcing.com:medium-roast-premium-aa-grade-ben-shan-varietal-oolong-tea"
+  ],
+  "tfidf_baseline": [
+   "teaforte.com:oolong-creme",
+   "what-cha.com:hong-kong-heavy-roasted-tie-guan-yin-oolong-tea",
+   "eco-cha.com:dong-ding-oolong-tea"
+  ]
+ },
+ "q34": {
+  "hybrid_v5": [
+   "teaforte.com:chamomile-lavender",
+   "teaforte.com:lemon-lavender-tea",
+   "artoftea.com:lavender-chamomile-rose"
+  ],
+  "profiles_only_v5": [
+   "teaforte.com:chamomile-lavender",
+   "teaforte.com:lemon-lavender-tea",
+   "artoftea.com:lavender-chamomile-rose"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:lavender-chamomile-rose",
+   "bellocq.com:hibiscus-rose-iced-tea"
+  ],
+  "tfidf_baseline": [
+   "teaforte.com:chamomile-lavender",
+   "teaforte.com:lemon-lavender-tea",
+   "thewhistlingkettle.com:raspberry-lavender"
+  ]
+ },
+ "q35": {
+  "hybrid_v5": [
+   "farmerleaf.com:spring-2009-nannuo",
+   "essenceoftea.com:2004-xiang-yun-hao",
+   "teahabitat.com:1980s-meng-hai-raw-bamboo-puerh-2-oz"
+  ],
+  "profiles_only_v5": [
+   "essenceoftea.com:2004-xiang-yun-hao",
+   "farmerleaf.com:spring-2009-nannuo",
+   "essenceoftea.com:1980s-thick-paper-8582"
+  ],
+  "hybrid_v6": [
+   "essenceoftea.com:2004-xiang-yun-hao",
+   "farmerleaf.com:spring-2009-nannuo",
+   "yunnansourcing.com:2011-lao-mane-brand-te-ji-certified-organic-raw-pu-erh-tea-cake"
+  ],
+  "tfidf_baseline": [
+   "teahabitat.com:1980s-meng-hai-raw-bamboo-puerh-2-oz",
+   "yunnansourcing.com:2012-yunnan-sourcing-chen-xiang-aged-raw-pu-erh-of-wu-liang-mountain",
+   "yunnansourcing.com:2011-xiaguan-golden-memory-aged-mao-cha-raw-pu-erh-tea-cake"
+  ]
+ },
+ "q36": {
+  "hybrid_v5": [
+   "harney.com:organic-rooibos-chai-50-sachets",
+   "harney.com:organic-rooibos-chai-20-sachets",
+   "thewhistlingkettle.com:caramel-apple-chai"
+  ],
+  "profiles_only_v5": [
+   "harney.com:organic-rooibos-chai-20-sachets",
+   "harney.com:organic-rooibos-chai-50-sachets",
+   "goldentipstea.com:masala-chai-tin-can-200gm"
+  ],
+  "hybrid_v6": [
+   "harney.com:organic-rooibos-chai-50-sachets",
+   "harney.com:classic-tin-of-20-sachets",
+   "thewhistlingkettle.com:caramel-apple-chai"
+  ],
+  "tfidf_baseline": [
+   "teaforte.com:winter-chai",
+   "vahdam.com:cardamon-masala-chai-tea",
+   "thewhistlingkettle.com:caramel-apple-chai"
+  ]
+ },
+ "q37": {
+  "hybrid_v5": [
+   "teaforte.com:decaf-breakfast",
+   "teabox.com:the-muscat-scotch",
+   "rishi-tea.com:iron-goddess-of-mercy-oolong-tea"
+  ],
+  "profiles_only_v5": [
+   "what-cha.com:georgia-old-gentleman-black-tea",
+   "kusmitea.com:glogg-infusion-bio",
+   "teaforte.com:decaf-breakfast"
+  ],
+  "hybrid_v6": [
+   "harney.com:blood-orange-fruit-tea",
+   "rishi-tea.com:iron-goddess-of-mercy-oolong-tea",
+   "what-cha.com:taiwan-gaba-heavy-roast-oolong-tea"
+  ],
+  "tfidf_baseline": [
+   "what-cha.com:taiwan-gaba-heavy-roast-oolong-tea",
+   "teaforte.com:decaf-breakfast",
+   "rishi-tea.com:iron-goddess-of-mercy-oolong-tea"
+  ]
+ },
+ "q38": {
+  "hybrid_v5": [
+   "teaforte.com:ginger-lemongrass-tea",
+   "teaforte.com:turmeric-chai",
+   "rishi-tea.com:organic-tangerine-hibiscus-herbal-tea"
+  ],
+  "profiles_only_v5": [
+   "harney.com:2019-shu-pu-erh",
+   "teahabitat.com:2022-bai-ruin-xiang-wuyi-yancha-daphne-fragrance-2-oz",
+   "yunnansourcing.com:2026-yunnan-sourcing-year-of-the-horse-ripe-pu-erh-tea-mini-cake"
+  ],
+  "hybrid_v6": [
+   "teaforte.com:ginger-lemongrass-tea",
+   "teaforte.com:turmeric-chai",
+   "rishi-tea.com:organic-tangerine-hibiscus-herbal-tea"
+  ],
+  "tfidf_baseline": [
+   "teaforte.com:ginger-lemongrass-tea",
+   "teaforte.com:turmeric-chai",
+   "rishi-tea.com:organic-pink-lemon-ginger-teabag-sachets"
+  ]
+ },
+ "q39": {
+  "hybrid_v5": [
+   "white2tea.com:2024-camphire",
+   "white2tea.com:2025-pine-darts",
+   "yunnansourcing.com:2025-yunnan-sourcing-autumn-forest-tea-cha-hua-raw-pu-erh-tea-cake"
+  ],
+  "profiles_only_v5": [
+   "white2tea.com:2024-camphire",
+   "white2tea.com:2025-pine-darts",
+   "bellocq.com:22-national-parks"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler",
+   "artoftea.com:2qt-iced-tea-pouches-summer-peach"
+  ],
+  "tfidf_baseline": [
+   "white2tea.com:2025-icabod",
+   "white2tea.com:2025-520-jin",
+   "yunnansourcing.com:2026-yunnan-sourcing-black-tortoise-agarwood-leaf-ripe-pu-erh-tea-cake"
+  ]
+ },
+ "q40": {
+  "hybrid_v5": [
+   "rishi-tea.com:organic-earl-grey-lavender-black-tea",
+   "thewhistlingkettle.com:finest-jade-oolong-green-dragon-1",
+   "davidstea.com:organic-pistachio-matcha-bag-250-g"
+  ],
+  "profiles_only_v5": [
+   "davidstea.com:organic-pistachio-matcha-1",
+   "thewhistlingkettle.com:finest-jade-oolong-green-dragon-1",
+   "rishi-tea.com:organic-earl-grey-lavender-black-tea"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler",
+   "artoftea.com:2qt-iced-tea-pouches-summer-peach"
+  ],
+  "tfidf_baseline": [
+   "rishi-tea.com:organic-earl-grey-lavender-black-tea",
+   "thewhistlingkettle.com:finest-jade-oolong-green-dragon-1",
+   "davidstea.com:organic-pistachio-matcha-bag-250-g"
+  ]
+ },
+ "q41": {
+  "hybrid_v5": [
+   "white2tea.com:2020-loyal-soldier",
+   "goldentipstea.com:lemon-iced-black-tea",
+   "harney.com:spearmint-bag-of-50-sachets"
+  ],
+  "profiles_only_v5": [
+   "white2tea.com:2020-loyal-soldier",
+   "yunnansourcing.com:premium-grade-dragon-well-tea-from-hangzhou-long-jing-tea",
+   "teahabitat.com:2019-lao-cong-zhi-lan-xiang-cattleya-orchid-fragrance-1901"
+  ],
+  "hybrid_v6": [
+   "white2tea.com:2020-loyal-soldier",
+   "goldentipstea.com:lemon-iced-black-tea",
+   "harney.com:spearmint-bag-of-50-sachets"
+  ],
+  "tfidf_baseline": [
+   "white2tea.com:2020-loyal-soldier",
+   "yunomi.life:1100-hiroko-herb-garden-japanese-mint-powder-grown-in-koga-village-ibaraki-japan",
+   "teaforte.com:moroccan-mint"
+  ]
+ },
+ "q42": {
+  "hybrid_v5": [
+   "what-cha.com:taiwan-four-seasons-jasmine-oolong-tea",
+   "goldentipstea.com:herbyoga-nirvana-floral-bliss-herbal-tea",
+   "what-cha.com:japan-benifuuki-oolong-tea"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:antiquity-age-blend",
+   "harney.com:ti-quan-yin-spring-floral",
+   "kusmitea.com:darjeeling-n-37"
+  ],
+  "hybrid_v6": [
+   "what-cha.com:taiwan-four-seasons-jasmine-oolong-tea",
+   "what-cha.com:taiwan-wenshan-baozhong-oolong-tea",
+   "rishi-tea.com:blue-jasmine-green-tea"
+  ],
+  "tfidf_baseline": [
+   "what-cha.com:taiwan-four-seasons-jasmine-oolong-tea",
+   "goldentipstea.com:herbyoga-nirvana-floral-bliss-herbal-tea",
+   "what-cha.com:japan-benifuuki-oolong-tea"
+  ]
+ },
+ "q43": {
+  "hybrid_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:apricot-escape-caffeine-free",
+   "bellocq.com:childrens-tea"
+  ],
+  "profiles_only_v5": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:apricot-escape-caffeine-free",
+   "bellocq.com:childrens-tea"
+  ],
+  "hybrid_v6": [
+   "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea",
+   "artoftea.com:apricot-escape-caffeine-free",
+   "bellocq.com:childrens-tea"
+  ],
+  "tfidf_baseline": [
+   "artoftea.com:hibiscus-fresco-caffeine-free-tea",
+   "artoftea.com:pumpkin-pie-caffeine-free",
+   "artoftea.com:sleep-tea-caffeine-free"
+  ]
+ },
+ "q44": {
+  "hybrid_v5": [
+   "essenceoftea.com:1980s-old-tree-raw-puerh",
+   "essenceoftea.com:1999-iron-orchid-puerh-cake",
+   "essenceoftea.com:2004-man-zhuan-ancient-tree-brick"
+  ],
+  "profiles_only_v5": [
+   "essenceoftea.com:1980s-old-tree-raw-puerh",
+   "essenceoftea.com:1999-iron-orchid-puerh-cake",
+   "essenceoftea.com:2004-man-zhuan-ancient-tree-brick"
+  ],
+  "hybrid_v6": [
+   "essenceoftea.com:1980s-old-tree-raw-puerh",
+   "essenceoftea.com:1999-iron-orchid-puerh-cake",
+   "essenceoftea.com:2004-man-zhuan-ancient-tree-brick"
+  ],
+  "tfidf_baseline": [
+   "bellocq.com:nan-nuo-shan-200g-cake",
+   "bellocq.com:2015-ha-kai-200g-cake",
+   "essenceoftea.com:2005-mahei-personal-pressing"
+  ]
+ },
+ "q47": {
+  "hybrid_v5": [
+   "rishi-tea.com:bergamot-oolong-tea",
+   "what-cha.com:ceylon-earl-grey-black-tea",
+   "harney.com:viennese-earl-grey"
+  ],
+  "profiles_only_v5": [
+   "harney.com:decaf-earl-grey",
+   "harney.com:taste-of-british-history-blend-tin-of-20-sachets",
+   "rishi-tea.com:bergamot-oolong-tea"
+  ],
+  "hybrid_v6": [
+   "rishi-tea.com:bergamot-oolong-tea",
+   "teaforte.com:earl-grey",
+   "what-cha.com:ceylon-earl-grey-black-tea"
+  ],
+  "tfidf_baseline": [
+   "rishi-tea.com:bergamot-oolong-tea",
+   "what-cha.com:ceylon-earl-grey-black-tea",
+   "rishi-tea.com:organic-bergamot-rose-teabag-sachets"
+  ]
+ },
+ "q48": {
+  "hybrid_v5": [
+   "rishi-tea.com:sweet-houjicha-cocoa-powder",
+   "white2tea.com:sweet-potato-dancong",
+   "what-cha.com:georgia-tippy-black-tea"
+  ],
+  "profiles_only_v5": [
+   "harney.com:anniversary-blend",
+   "harney.com:chinese-silver-needle",
+   "rishi-tea.com:sweet-thai-iced-tea-powder"
+  ],
+  "hybrid_v6": [
+   "rishi-tea.com:organic-raspberry-green-tea",
+   "white2tea.com:sweet-potato-dancong",
+   "what-cha.com:georgia-tippy-black-tea"
+  ],
+  "tfidf_baseline": [
+   "what-cha.com:georgia-tippy-black-tea",
+   "what-cha.com:china-fujian-snow-tips-black-tea",
+   "ippodotea.com:kumpu"
+  ]
+ }
+}

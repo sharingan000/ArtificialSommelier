@@ -1,0 +1,326 @@
+{"query_id": "h01", "tea_id": "what-cha.com:china-guangdong-mi-lan-xiang-dan-cong-oolong-tea", "relevance": 1, "violates_exclusion": false, "reason": "lychee notes, no rose"}
+{"query_id": "h01", "tea_id": "artoftea.com:rose-black-tea", "relevance": 1, "violates_exclusion": false, "reason": "rose, no lychee"}
+{"query_id": "h01", "tea_id": "bellocq.com:valentine-tea", "relevance": 2, "violates_exclusion": false, "reason": "lychee and rose notes"}
+{"query_id": "h01", "tea_id": "teaforte.com:black-lychee", "relevance": 2, "violates_exclusion": false, "reason": "lychee notes with rose petals"}
+{"query_id": "h01", "tea_id": "vahdam.com:blooming-rose-black-tea", "relevance": 1, "violates_exclusion": false, "reason": "rose petals with nuts and spices, no lychee"}
+{"query_id": "h01", "tea_id": "artoftea.com:enchanted-rose", "relevance": 1, "violates_exclusion": false, "reason": "rose, no lychee"}
+{"query_id": "h01", "tea_id": "harney.com:lychee", "relevance": 1, "violates_exclusion": false, "reason": "lychee, no rose"}
+{"query_id": "h02", "tea_id": "teaforte.com:honey-hojicha", "relevance": 1, "violates_exclusion": false, "reason": "toasty caramel, no malt"}
+{"query_id": "h02", "tea_id": "bellocq.com:no-27-keemun-hao-ya", "relevance": 2, "violates_exclusion": false, "reason": "rich malt and gentle toasty notes"}
+{"query_id": "h02", "tea_id": "harney.com:rwandan-rukeri", "relevance": 1, "violates_exclusion": false, "reason": "toasty savoury, explicitly not malty"}
+{"query_id": "h02", "tea_id": "white2tea.com:cocoa-malt-black", "relevance": 2, "violates_exclusion": false, "reason": "toasty malted sweetness"}
+{"query_id": "h03", "tea_id": "yunomi.life:osada-tea-premium-genmaicha-with-matcha", "relevance": 2, "violates_exclusion": false, "reason": "genmaicha with toasted rice"}
+{"query_id": "h03", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 0, "violates_exclusion": false, "reason": "peach black, no rice"}
+{"query_id": "h03", "tea_id": "thewhistlingkettle.com:genmaicha", "relevance": 2, "violates_exclusion": false, "reason": "toasted rice, toasty flavour"}
+{"query_id": "h03", "tea_id": "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus iced tea, no rice"}
+{"query_id": "h03", "tea_id": "yunomi.life:tarui-tea-farm-organic-genmaicha", "relevance": 2, "violates_exclusion": false, "reason": "sencha with toasted rice"}
+{"query_id": "h03", "tea_id": "yunomi.life:shogyokuen-superior-genmaicha", "relevance": 2, "violates_exclusion": false, "reason": "toasted rice, nutty flavour"}
+{"query_id": "h03", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus berry, no rice"}
+{"query_id": "h03", "tea_id": "yunomi.life:osada-tea-genmai-matcha-blend", "relevance": 2, "violates_exclusion": false, "reason": "matcha with toasted rice powder"}
+{"query_id": "h03", "tea_id": "pekoetea.co.uk:genmaicha-green-tea", "relevance": 2, "violates_exclusion": false, "reason": "sencha with toasted rice, nutty"}
+{"query_id": "h04", "tea_id": "thewhistlingkettle.com:snowflake", "relevance": 2, "violates_exclusion": false, "reason": "coconut with vanilla-like warmth"}
+{"query_id": "h04", "tea_id": "harney.com:organic-bangkok-green-tea-with-coconut-ginger-and-vanilla", "relevance": 2, "violates_exclusion": false, "reason": "coconut and vanilla green"}
+{"query_id": "h04", "tea_id": "rishi-tea.com:organic-vanilla-bean-black-tea", "relevance": 1, "violates_exclusion": false, "reason": "vanilla only, no coconut"}
+{"query_id": "h04", "tea_id": "harney.com:organic-green-with-coconut-bottled-iced-tea-12-16-oz-bottles", "relevance": 2, "violates_exclusion": false, "reason": "bottled green with coconut and vanilla"}
+{"query_id": "h04", "tea_id": "harney.com:decaf-vanilla-comoro", "relevance": 1, "violates_exclusion": false, "reason": "vanilla only, no coconut"}
+{"query_id": "h04", "tea_id": "rishi-tea.com:tropical-coconut-oolong-tea", "relevance": 2, "violates_exclusion": false, "reason": "creamy coconut"}
+{"query_id": "h04", "tea_id": "harney.com:royal-wedding", "relevance": 2, "violates_exclusion": false, "reason": "coconut and vanilla with almond and rose"}
+{"query_id": "h04", "tea_id": "artoftea.com:white-coconut-creme-award-winning", "relevance": 2, "violates_exclusion": false, "reason": "tropical coconut white tea"}
+{"query_id": "h04", "tea_id": "pekoetea.co.uk:vanilla-black-tea", "relevance": 1, "violates_exclusion": false, "reason": "vanilla only, no coconut"}
+{"query_id": "h05", "tea_id": "white2tea.com:shuixian", "relevance": 1, "violates_exclusion": false, "reason": "mineral core but heavy roast, clean not stated"}
+{"query_id": "h05", "tea_id": "yunnansourcing.com:wu-yi-shan-qing-xiang-rou-gui-rock-oolong-tea", "relevance": 2, "violates_exclusion": false, "reason": "clean rock-mineral sweetness and clarity"}
+{"query_id": "h05", "tea_id": "yunnansourcing.com:wu-yi-shan-qi-lan-rock-oolong-tea", "relevance": 2, "violates_exclusion": false, "reason": "clean rock character, mineral sweetness"}
+{"query_id": "h05", "tea_id": "farmerleaf.com:2011-menghai-shu", "relevance": 2, "violates_exclusion": false, "reason": "clean soup with noticeable mineral aspect"}
+{"query_id": "h05", "tea_id": "rishi-tea.com:baokang-maojian", "relevance": 1, "violates_exclusion": false, "reason": "fresh alpine aroma, mineral only as soil"}
+{"query_id": "h05", "tea_id": "what-cha.com:indonesia-harendong-12-jin-xuan-dark-roasted-oolong-tea", "relevance": 2, "violates_exclusion": false, "reason": "mineral notes, very clean taste"}
+{"query_id": "h05", "tea_id": "yunnansourcing.com:2007-yi-pin-tang-yi-wu-zhi-chun-raw-pu-erh-tea-cake", "relevance": 2, "violates_exclusion": false, "reason": "very clean with mineral character"}
+{"query_id": "h06", "tea_id": "rishi-tea.com:white-peony-king", "relevance": 2, "violates_exclusion": false, "reason": "sweet chrysanthemum note"}
+{"query_id": "h06", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 0, "violates_exclusion": false, "reason": "peach black, no chrysanthemum"}
+{"query_id": "h06", "tea_id": "yunnansourcing.com:huang-shan-chrysanthemum-and-ripe-pu-erh-tea-cake", "relevance": 2, "violates_exclusion": false, "reason": "ripe puerh with chrysanthemum buds"}
+{"query_id": "h06", "tea_id": "harney.com:wild-chrysanthemum", "relevance": 2, "violates_exclusion": false, "reason": "chrysanthemum flower tisane"}
+{"query_id": "h06", "tea_id": "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus iced tea, no chrysanthemum"}
+{"query_id": "h06", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus berry, no chrysanthemum"}
+{"query_id": "h06", "tea_id": "yunnansourcing.com:spring-2014-drunk-on-red-with-snow-chrysanthemum-sun-dried-feng-qing-black-tea-mini-cake", "relevance": 2, "violates_exclusion": false, "reason": "black tea with snow chrysanthemum"}
+{"query_id": "h06", "tea_id": "yunomi.life:botebotecha-from-shimane-japan", "relevance": 1, "violates_exclusion": false, "reason": "chrysanthemum in tradition, product is bancha with tea flowers"}
+{"query_id": "h06", "tea_id": "harney.com:royal-chrysanthemum", "relevance": 2, "violates_exclusion": false, "reason": "chrysanthemum tisane"}
+{"query_id": "h07", "tea_id": "farmerleaf.com:spring-2026-jingmai-shengtai-liu-dui", "relevance": 0, "violates_exclusion": false, "reason": "young raw puerh, no cocoa or prune"}
+{"query_id": "h07", "tea_id": "teaforte.com:belgian-mint", "relevance": 1, "violates_exclusion": false, "reason": "cocoa with peppermint, no prune"}
+{"query_id": "h07", "tea_id": "yunnansourcing.com:2009-jinggu-bamboo-wrapped-long-brick-ripe-pu-erh-tea", "relevance": 1, "violates_exclusion": false, "reason": "cocoa and dark fruit, no prune"}
+{"query_id": "h07", "tea_id": "rishi-tea.com:sweet-houjicha-cocoa-powder", "relevance": 1, "violates_exclusion": false, "reason": "cocoa latte powder, no prune"}
+{"query_id": "h07", "tea_id": "white2tea.com:2024-machines-of-loving-grace", "relevance": 1, "violates_exclusion": false, "reason": "stewed prune, thick, no cocoa"}
+{"query_id": "h07", "tea_id": "rishi-tea.com:nishi-sans-shincha-meiryoku", "relevance": 0, "violates_exclusion": false, "reason": "fresh floral shincha, deep only as umami"}
+{"query_id": "h07", "tea_id": "what-cha.com:vietnam-deep-forest-black-tea", "relevance": 0, "violates_exclusion": false, "reason": "stone fruit, no cocoa or prune"}
+{"query_id": "h07", "tea_id": "yunomi.life:maehara-tea-farm-premium-fukamushicha-from-chiran-kagoshima", "relevance": 0, "violates_exclusion": false, "reason": "deep-steamed green, no cocoa or prune"}
+{"query_id": "h07", "tea_id": "what-cha.com:india-assam-mokalbari-ftgfop-1-tippy-black-tea", "relevance": 1, "violates_exclusion": false, "reason": "malt with prune notes, no cocoa"}
+{"query_id": "h08", "tea_id": "harney.com:white-peach-matcha-bag-of-50-sachets", "relevance": 1, "violates_exclusion": false, "reason": "juicy peach, no apricot"}
+{"query_id": "h08", "tea_id": "harney.com:decaf-apricot", "relevance": 1, "violates_exclusion": false, "reason": "apricot flavour, not juicy"}
+{"query_id": "h08", "tea_id": "white2tea.com:2025-school-day-mini", "relevance": 1, "violates_exclusion": false, "reason": "juicy body, no apricot"}
+{"query_id": "h08", "tea_id": "white2tea.com:2021-680", "relevance": 1, "violates_exclusion": false, "reason": "succulent with stone fruits, apricot not named"}
+{"query_id": "h08", "tea_id": "teaforte.com:apricot-amaretto-tea", "relevance": 1, "violates_exclusion": false, "reason": "apricot and almond, juiciness not stated"}
+{"query_id": "h08", "tea_id": "davidstea.com:green-passionfruit-tea-1-kg-bag-w", "relevance": 1, "violates_exclusion": false, "reason": "juicy passionfruit, no apricot"}
+{"query_id": "h08", "tea_id": "thewhistlingkettle.com:mango-pear-white", "relevance": 1, "violates_exclusion": false, "reason": "juicy mango, no apricot"}
+{"query_id": "h08", "tea_id": "artoftea.com:apricot-escape-caffeine-free", "relevance": 1, "violates_exclusion": false, "reason": "ripe apricot, juiciness not stated"}
+{"query_id": "h08", "tea_id": "harney.com:matcha-peach-ht-tin-of-20-sachets", "relevance": 1, "violates_exclusion": false, "reason": "juicy peach, no apricot"}
+{"query_id": "h09", "tea_id": "artoftea.com:cleanse", "relevance": 1, "violates_exclusion": false, "reason": "herbal ayurvedic blend on green tea, not brothy"}
+{"query_id": "h09", "tea_id": "artoftea.com:flow-blend-tea-rose-shatavari-chrysanthemum-tea", "relevance": 1, "violates_exclusion": false, "reason": "mostly herbal floral blend, not brothy"}
+{"query_id": "h09", "tea_id": "artoftea.com:modern-age-blend", "relevance": 2, "violates_exclusion": false, "reason": "grassy crisp Japanese-style green, not brothy"}
+{"query_id": "h09", "tea_id": "artoftea.com:dragonwell", "relevance": 2, "violates_exclusion": false, "reason": "fresh clean mellow green"}
+{"query_id": "h09", "tea_id": "artoftea.com:hojicha-powder", "relevance": 2, "violates_exclusion": false, "reason": "roasted green, sweet woodsy toasty"}
+{"query_id": "h09", "tea_id": "artoftea.com:breathe", "relevance": 0, "violates_exclusion": false, "reason": "chili citrus tisane, not green tea"}
+{"query_id": "h09", "tea_id": "bellocq.com:22-national-parks", "relevance": 0, "violates_exclusion": false, "reason": "black tea forest blend, not green"}
+{"query_id": "h10", "tea_id": "yunomi.life:flow-sunset-ginger-ginger-kuki-hojicha", "relevance": 2, "violates_exclusion": false, "reason": "warm toasty roasted stems"}
+{"query_id": "h10", "tea_id": "harney.com:yaupon-black", "relevance": 2, "violates_exclusion": false, "reason": "toasty yaupon leaf"}
+{"query_id": "h10", "tea_id": "teaforte.com:honey-hojicha", "relevance": 2, "violates_exclusion": false, "reason": "toasty caramel roasted green"}
+{"query_id": "h10", "tea_id": "rishi-tea.com:ruby-oolong-loose-leaf-tea", "relevance": 2, "violates_exclusion": false, "reason": "smooth toasty slow-baked oolong"}
+{"query_id": "h10", "tea_id": "rishi-tea.com:organic-genmaicha-green-tea", "relevance": 2, "violates_exclusion": false, "reason": "toasty and sweet genmaicha"}
+{"query_id": "h10", "tea_id": "harney.com:formosa-oolong", "relevance": 2, "violates_exclusion": false, "reason": "toasty flavour"}
+{"query_id": "h10", "tea_id": "yunomi.life:osada-tea-organic-oolong-tea-from-shizuoka", "relevance": 2, "violates_exclusion": false, "reason": "strong toasty flavour"}
+{"query_id": "h10", "tea_id": "yunomi.life:hachimanjyu-organic-yakushima-hojicha-roasted-green-tea", "relevance": 2, "violates_exclusion": false, "reason": "toasty hojicha"}
+{"query_id": "h11", "tea_id": "teaforte.com:chamomile-lavender", "relevance": 1, "violates_exclusion": false, "reason": "mild but no citrus"}
+{"query_id": "h11", "tea_id": "harney.com:the-green-tea-trio", "relevance": 1, "violates_exclusion": false, "reason": "bundle; sencha mild with light citrus accents"}
+{"query_id": "h11", "tea_id": "what-cha.com:china-guizhou-cat-cave-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "light, smooth citrus notes"}
+{"query_id": "h11", "tea_id": "thewhistlingkettle.com:lemongrass", "relevance": 1, "violates_exclusion": false, "reason": "bright citrus but lemon zest notes"}
+{"query_id": "h11", "tea_id": "goldentipstea.com:green-fusion-loose-leaf-fine-green-tea", "relevance": 0, "violates_exclusion": false, "reason": "mild sourness, no citrus"}
+{"query_id": "h11", "tea_id": "yunomi.life:obubu-ky036-hoji-wakocha-kyoto-black-tea", "relevance": 1, "violates_exclusion": false, "reason": "only a subtle hint of citrus, mild"}
+{"query_id": "h11", "tea_id": "teaforte.com:wildflower-honey-citrus-tea", "relevance": 2, "violates_exclusion": false, "reason": "delicate honeyed citrus"}
+{"query_id": "h11", "tea_id": "goldentipstea.com:buy-lemon-flavoured-black-tea-tin-can", "relevance": 2, "violates_exclusion": false, "reason": "mild smooth lemon citrus, not peel"}
+{"query_id": "h11", "tea_id": "harney.com:citrus-blend", "relevance": 2, "violates_exclusion": false, "reason": "bergamot, grapefruit and orange"}
+{"query_id": "h11", "tea_id": "teaforte.com:radiance", "relevance": 1, "violates_exclusion": false, "reason": "rosemary with some citrus"}
+{"query_id": "h12", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 2, "violates_exclusion": false, "reason": "herbal with sweet tart berry flavour, not medicinal"}
+{"query_id": "h12", "tea_id": "artoftea.com:hibiscus-fresco-caffeine-free-tea", "relevance": 2, "violates_exclusion": false, "reason": "herbal with sweet tart berry flavour, not medicinal"}
+{"query_id": "h12", "tea_id": "artoftea.com:sleep-tea-caffeine-free", "relevance": 1, "violates_exclusion": false, "reason": "herbal but no flavour description"}
+{"query_id": "h12", "tea_id": "artoftea.com:caffeine-free-50-count-teabag-sachet-assortment", "relevance": 1, "violates_exclusion": false, "reason": "herbal assortment, no flavour description"}
+{"query_id": "h12", "tea_id": "bellocq.com:no-12-le-hammeau-luxury-tea-sachet-box-15ct", "relevance": 2, "violates_exclusion": false, "reason": "refreshing light-hearted meadow herbal"}
+{"query_id": "h12", "tea_id": "bellocq.com:grapefruit-chamomile-mint", "relevance": 2, "violates_exclusion": false, "reason": "bright refreshing grapefruit chamomile mint"}
+{"query_id": "h13", "tea_id": "goldentipstea.com:giddapahar-muscatel-flash-darjeeling-tea-second-flush-2026", "relevance": 2, "violates_exclusion": false, "reason": "mild muscatel notes, no wood"}
+{"query_id": "h13", "tea_id": "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus iced tea, no muscatel"}
+{"query_id": "h13", "tea_id": "goldentipstea.com:pride-of-darjeeling-rare-second-flush-tea-pinewood-box", "relevance": 2, "violates_exclusion": false, "reason": "pronounced muscatel, wood only as box"}
+{"query_id": "h13", "tea_id": "vahdam.com:2026-jungpana-muscatel-darjeeling-second-flush-black-tea-dj-116", "relevance": 2, "violates_exclusion": false, "reason": "rare muscatel with fruity notes"}
+{"query_id": "h13", "tea_id": "goldentipstea.com:sungma-muscatel-summer-sonata-darjeeling-tea-second-flush-2026", "relevance": 2, "violates_exclusion": false, "reason": "rare notes of muscatel"}
+{"query_id": "h13", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 0, "violates_exclusion": false, "reason": "peach flavoured, no muscatel"}
+{"query_id": "h13", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus berry, no muscatel"}
+{"query_id": "h13", "tea_id": "teabox.com:teabox-classic-summer-darjeeling-muscatel-black", "relevance": 2, "violates_exclusion": false, "reason": "muscatel Darjeeling by name"}
+{"query_id": "h13", "tea_id": "teabox.com:darjeeling-jungpana-spring-chinary-black", "relevance": 0, "violates_exclusion": false, "reason": "estate history only, no muscatel"}
+{"query_id": "h13", "tea_id": "what-cha.com:india-darjeeling-2020-second-flush-rohini-china-muscatel-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "fruity with muscatel hint"}
+{"query_id": "h14", "tea_id": "pekoetea.co.uk:black-forest-gateau", "relevance": 2, "violates_exclusion": false, "reason": "rich cake blend with chocolate and cacao nibs"}
+{"query_id": "h14", "tea_id": "teaforte.com:belgian-mint", "relevance": 1, "violates_exclusion": false, "reason": "cocoa with peppermint, richness not stated"}
+{"query_id": "h14", "tea_id": "white2tea.com:2022-fireflies", "relevance": 2, "violates_exclusion": false, "reason": "rich dark cocoa powder"}
+{"query_id": "h14", "tea_id": "bellocq.com:no-61-keemun-hao-ya", "relevance": 2, "violates_exclusion": false, "reason": "rich notes of cocoa"}
+{"query_id": "h14", "tea_id": "white2tea.com:cocoa-malt-black", "relevance": 2, "violates_exclusion": false, "reason": "hefty cocoa aroma with malt"}
+{"query_id": "h14", "tea_id": "rishi-tea.com:sweet-houjicha-cocoa-powder", "relevance": 1, "violates_exclusion": false, "reason": "cocoa latte powder, smooth not rich"}
+{"query_id": "h14", "tea_id": "teaforte.com:black-currant", "relevance": 1, "violates_exclusion": false, "reason": "rich black tea, no cocoa"}
+{"query_id": "h14", "tea_id": "vahdam.com:assam-gold-second-flush-black-tea", "relevance": 1, "violates_exclusion": false, "reason": "rich malty, no cocoa"}
+{"query_id": "h14", "tea_id": "bellocq.com:black-dragon-matcha", "relevance": 2, "violates_exclusion": false, "reason": "rich notes of cocoa and malt"}
+{"query_id": "h14", "tea_id": "thewhistlingkettle.com:winter-dream", "relevance": 2, "violates_exclusion": false, "reason": "rich chocolate, cocoa sweetness"}
+{"query_id": "h14", "tea_id": "teaforte.com:mountain-oolong", "relevance": 1, "violates_exclusion": false, "reason": "rich oolong with peach, no cocoa"}
+{"query_id": "h15", "tea_id": "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler", "relevance": 2, "violates_exclusion": false, "reason": "hibiscus lemongrass, no vanilla or caramel"}
+{"query_id": "h15", "tea_id": "artoftea.com:hibiscus-fresco-caffeine-free-tea", "relevance": 2, "violates_exclusion": false, "reason": "hibiscus berry, no vanilla or caramel"}
+{"query_id": "h15", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-rose-black", "relevance": 2, "violates_exclusion": false, "reason": "rose black, no vanilla or caramel"}
+{"query_id": "h15", "tea_id": "artoftea.com:pumpkin-spice-chai", "relevance": 2, "violates_exclusion": false, "reason": "pumpkin spice, no vanilla or caramel mentioned"}
+{"query_id": "h15", "tea_id": "artoftea.com:2qt-iced-tea-pouches-garden-of-eden", "relevance": 2, "violates_exclusion": false, "reason": "mango passionfruit, no vanilla or caramel"}
+{"query_id": "h15", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 2, "violates_exclusion": false, "reason": "hibiscus berry, no vanilla or caramel"}
+{"query_id": "h15", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 2, "violates_exclusion": false, "reason": "peach black, no vanilla or caramel"}
+{"query_id": "h15", "tea_id": "artoftea.com:white-winter-chai", "relevance": 2, "violates_exclusion": false, "reason": "spiced white chai, no vanilla or caramel mentioned"}
+{"query_id": "h16", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-rose-black", "relevance": 2, "violates_exclusion": false, "reason": "rose black, no citrus"}
+{"query_id": "h16", "tea_id": "artoftea.com:2qt-iced-tea-pouches-garden-of-eden", "relevance": 2, "violates_exclusion": false, "reason": "mango passionfruit, no citrus"}
+{"query_id": "h16", "tea_id": "artoftea.com:pumpkin-spice-chai", "relevance": 2, "violates_exclusion": false, "reason": "pumpkin spice, no citrus"}
+{"query_id": "h16", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 2, "violates_exclusion": false, "reason": "peach black, no citrus"}
+{"query_id": "h16", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 2, "violates_exclusion": false, "reason": "hibiscus berry, no citrus"}
+{"query_id": "h16", "tea_id": "artoftea.com:white-winter-chai", "relevance": 2, "violates_exclusion": false, "reason": "spiced white chai, no citrus mentioned"}
+{"query_id": "h16", "tea_id": "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler", "relevance": 0, "violates_exclusion": true, "reason": "contains lemongrass, which is excluded"}
+{"query_id": "h16", "tea_id": "artoftea.com:hibiscus-fresco-caffeine-free-tea", "relevance": 2, "violates_exclusion": false, "reason": "hibiscus berry, no citrus"}
+{"query_id": "h17", "tea_id": "harney.com:schitts-creek-tropical-green", "relevance": 1, "violates_exclusion": false, "reason": "tropical fruity, mango or passion fruit not named"}
+{"query_id": "h17", "tea_id": "harney.com:orange-passion-fruit-tea", "relevance": 2, "violates_exclusion": false, "reason": "passion fruit with orange, no coconut"}
+{"query_id": "h17", "tea_id": "harney.com:passion-fruit", "relevance": 2, "violates_exclusion": false, "reason": "tropical passion fruit black"}
+{"query_id": "h17", "tea_id": "davidstea.com:peach-passionfruit-cold-brew-tea-2", "relevance": 2, "violates_exclusion": false, "reason": "tropical passion fruit with peach"}
+{"query_id": "h17", "tea_id": "rishi-tea.com:tropical-coconut-oolong-tea", "relevance": 0, "violates_exclusion": true, "reason": "contains creamy coconut, which is excluded"}
+{"query_id": "h17", "tea_id": "teaforte.com:tropical-passion-flower", "relevance": 0, "violates_exclusion": true, "reason": "passion fruit but contains coconut"}
+{"query_id": "h17", "tea_id": "davidstea.com:green-passionfruit-tea", "relevance": 2, "violates_exclusion": false, "reason": "tangy passion fruit, tropical"}
+{"query_id": "h17", "tea_id": "teaforte.com:summer-strawberry", "relevance": 1, "violates_exclusion": false, "reason": "strawberry with only hints of passion fruit"}
+{"query_id": "h18", "tea_id": "yunnansourcing.com:premium-grade-aa-jin-jun-mei-fujian-black-tea-of-wu-yi-shan-1", "relevance": 2, "violates_exclusion": false, "reason": "sweet and malty, no licorice"}
+{"query_id": "h18", "tea_id": "farmerleaf.com:spring-2018-matai-black", "relevance": 2, "violates_exclusion": false, "reason": "sweet malty, no licorice"}
+{"query_id": "h18", "tea_id": "white2tea.com:berry-malt-black", "relevance": 2, "violates_exclusion": false, "reason": "malty complexity, no licorice"}
+{"query_id": "h18", "tea_id": "what-cha.com:india-assam-mokalbari-ftgfop-1-tippy-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "sweet malt aroma, no licorice"}
+{"query_id": "h18", "tea_id": "what-cha.com:kenya-fire-oolong-tea", "relevance": 2, "violates_exclusion": false, "reason": "fruity malt notes, no licorice"}
+{"query_id": "h18", "tea_id": "white2tea.com:2024-reynolds-minis", "relevance": 2, "violates_exclusion": false, "reason": "malty with sweetness, no licorice"}
+{"query_id": "h19", "tea_id": "harney.com:colombian-coco-kisses", "relevance": 1, "violates_exclusion": false, "reason": "cacao pieces but text says no chocolate flavour"}
+{"query_id": "h19", "tea_id": "harney.com:florence", "relevance": 2, "violates_exclusion": false, "reason": "chocolate hazelnut, no coffee"}
+{"query_id": "h19", "tea_id": "teaforte.com:chocolate-fondue-tea", "relevance": 2, "violates_exclusion": false, "reason": "chocolate and strawberry, no coffee"}
+{"query_id": "h19", "tea_id": "harney.com:decaf-chocolate-tea", "relevance": 2, "violates_exclusion": false, "reason": "natural chocolate flavour"}
+{"query_id": "h19", "tea_id": "harney.com:valentines-day", "relevance": 2, "violates_exclusion": false, "reason": "chocolate black with rosebuds"}
+{"query_id": "h19", "tea_id": "white2tea.com:2016-ap-dianhong-blacktea", "relevance": 2, "violates_exclusion": false, "reason": "deeper chocolate flavours"}
+{"query_id": "h19", "tea_id": "thewhistlingkettle.com:night-of-the-iguana-chocolate-chai", "relevance": 2, "violates_exclusion": false, "reason": "rich dark chocolate chai, no coffee"}
+{"query_id": "h19", "tea_id": "thewhistlingkettle.com:belgian-chocolate-rooibos", "relevance": 2, "violates_exclusion": false, "reason": "rich chocolate taste"}
+{"query_id": "h20", "tea_id": "artoftea.com:2qt-iced-tea-pouches-garden-of-eden", "relevance": 2, "violates_exclusion": false, "reason": "mango passionfruit, no cooling or camphor"}
+{"query_id": "h20", "tea_id": "artoftea.com:pumpkin-spice-chai", "relevance": 2, "violates_exclusion": false, "reason": "warm pumpkin spice, no cooling"}
+{"query_id": "h20", "tea_id": "artoftea.com:hibiscus-fresco-caffeine-free-tea", "relevance": 2, "violates_exclusion": false, "reason": "hibiscus berry, no cooling"}
+{"query_id": "h20", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-rose-black", "relevance": 2, "violates_exclusion": false, "reason": "rose black, no cooling"}
+{"query_id": "h20", "tea_id": "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler", "relevance": 1, "violates_exclusion": false, "reason": "named cooler, refreshing lemongrass"}
+{"query_id": "h20", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 2, "violates_exclusion": false, "reason": "peach black, no cooling"}
+{"query_id": "h20", "tea_id": "artoftea.com:white-winter-chai", "relevance": 2, "violates_exclusion": false, "reason": "spiced white chai, no cooling"}
+{"query_id": "h20", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 2, "violates_exclusion": false, "reason": "hibiscus berry, no cooling"}
+{"query_id": "h21", "tea_id": "what-cha.com:taiwan-sanxia-qing-xin-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "honey sweet with gentle malt"}
+{"query_id": "h21", "tea_id": "yunnansourcing.com:mengku-wild-arbor-pure-assamica-sun-dried-black-tea-brick", "relevance": 2, "violates_exclusion": false, "reason": "honey sweet, malty Yunnan black"}
+{"query_id": "h21", "tea_id": "yunnansourcing.com:feng-qing-honey-aroma-dian-hong-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "honey sweetness and malt dian hong"}
+{"query_id": "h21", "tea_id": "what-cha.com:india-assam-lakua-small-holder-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "sweet honeyed malt"}
+{"query_id": "h21", "tea_id": "what-cha.com:taiwan-shan-lin-xi-honey-black-tea", "relevance": 1, "violates_exclusion": false, "reason": "honey but explicitly no malt"}
+{"query_id": "h21", "tea_id": "yunnansourcing.com:old-varietal-lao-shu-dian-hong-feng-qing-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "thick malt and honey dian hong"}
+{"query_id": "h22", "tea_id": "white2tea.com:2020-good-man-in-a-storm", "relevance": 1, "violates_exclusion": false, "reason": "bright young sheng with sweet core, no apricot"}
+{"query_id": "h22", "tea_id": "white2tea.com:2020-ecce-puer", "relevance": 1, "violates_exclusion": false, "reason": "bright fruity sweet, apricot not named"}
+{"query_id": "h22", "tea_id": "what-cha.com:vietnam-2016-bash-tea-ha-giang-raw-puerh-tea", "relevance": 1, "violates_exclusion": false, "reason": "smooth apricot taste, brightness not stated"}
+{"query_id": "h22", "tea_id": "yunnansourcing.com:2026-yunnan-sourcing-cha-qi-raw-pu-erh-tea-cake", "relevance": 2, "violates_exclusion": false, "reason": "young sheng, bright liquor, apricot and nectar sweetness"}
+{"query_id": "h22", "tea_id": "yunnansourcing.com:2025-yunnan-sourcing-cha-qi-raw-pu-erh-tea-cake", "relevance": 2, "violates_exclusion": false, "reason": "young sheng, bright liquor, apricot and nectar sweetness"}
+{"query_id": "h22", "tea_id": "white2tea.com:2026-halo-minis", "relevance": 1, "violates_exclusion": false, "reason": "bright spring fragrance, stone fruit not apricot, brothy"}
+{"query_id": "h22", "tea_id": "white2tea.com:2025-school-day-mini", "relevance": 1, "violates_exclusion": false, "reason": "bright juicy fruity sweetness, no apricot"}
+{"query_id": "h22", "tea_id": "what-cha.com:2014-ys-impression-raw-puerh-cake", "relevance": 1, "violates_exclusion": false, "reason": "dried apricot but aged several years"}
+{"query_id": "h23", "tea_id": "thewhistlingkettle.com:roasted-mate", "relevance": 1, "violates_exclusion": false, "reason": "roasted mate with coffee-like toast, no cocoa"}
+{"query_id": "h24", "tea_id": "yunnansourcing.com:2011-bai-sha-xi-basket-tian-jian-from-hunan", "relevance": 2, "violates_exclusion": false, "reason": "sweet mushroom broth, molasses sweetness"}
+{"query_id": "h24", "tea_id": "what-cha.com:japan-2015-bancha-goishicha-dark-tea", "relevance": 1, "violates_exclusion": false, "reason": "mushroom but sour with soya sauce"}
+{"query_id": "h24", "tea_id": "what-cha.com:japan-mimasaka-bancha-dark-tea", "relevance": 1, "violates_exclusion": false, "reason": "mushroom hints but sour roasted"}
+{"query_id": "h24", "tea_id": "yunnansourcing.com:zhong-cha-ya-pan-ye-fang-golden-flowers-fu-brick-of-hunan", "relevance": 2, "violates_exclusion": false, "reason": "fu brick with mushroom broth and sweetness"}
+{"query_id": "h24", "tea_id": "yunnansourcing.com:2011-xiang-yi-yi-pin-fu-hunan-fu-brick-tea", "relevance": 2, "violates_exclusion": false, "reason": "sweet with mushroom broth finish"}
+{"query_id": "h24", "tea_id": "yunnansourcing.com:2017-yun-tai-mountain-sentinel-mountain-fu-zhuan-brick-tea", "relevance": 2, "violates_exclusion": false, "reason": "fu zhuan with mushroom broth and sweet aftertaste"}
+{"query_id": "h25", "tea_id": "bellocq.com:afternoon-tea-blend", "relevance": 0, "violates_exclusion": false, "reason": "rose lavender blend, no corn or velvety"}
+{"query_id": "h25", "tea_id": "thewhistlingkettle.com:huo-mountain-yellow-sprouting", "relevance": 1, "violates_exclusion": false, "reason": "smooth mellow yellow tea, no corn"}
+{"query_id": "h25", "tea_id": "bellocq.com:afghani-chai-tea", "relevance": 0, "violates_exclusion": false, "reason": "black masala chai, not yellow tea"}
+{"query_id": "h25", "tea_id": "what-cha.com:china-guizhou-yellow-tea", "relevance": 2, "violates_exclusion": false, "reason": "smooth yellow tea with toasted corn"}
+{"query_id": "h26", "tea_id": "yunomi.life:tarui-tea-farm-organic-genmaicha", "relevance": 2, "violates_exclusion": false, "reason": "sencha with toasted rice, no matcha"}
+{"query_id": "h26", "tea_id": "yunomi.life:genmaicha-with-matcha-by-zenkouen-tea-garden", "relevance": 1, "violates_exclusion": false, "reason": "genmaicha but with green tea powder the user did not want"}
+{"query_id": "h26", "tea_id": "artoftea.com:breathe", "relevance": 0, "violates_exclusion": false, "reason": "chili citrus tisane, no rice"}
+{"query_id": "h26", "tea_id": "pekoetea.co.uk:genmaicha-green-tea", "relevance": 2, "violates_exclusion": false, "reason": "mellow nutty genmaicha"}
+{"query_id": "h26", "tea_id": "thewhistlingkettle.com:genmaicha", "relevance": 2, "violates_exclusion": false, "reason": "sweet toasty genmaicha"}
+{"query_id": "h26", "tea_id": "artoftea.com:flow-blend-tea-rose-shatavari-chrysanthemum-tea", "relevance": 0, "violates_exclusion": false, "reason": "herbal floral blend, no rice"}
+{"query_id": "h26", "tea_id": "yunomi.life:shogyokuen-superior-genmaicha", "relevance": 2, "violates_exclusion": false, "reason": "sencha with toasted rice, nutty"}
+{"query_id": "h26", "tea_id": "bellocq.com:22-national-parks", "relevance": 0, "violates_exclusion": false, "reason": "black tea forest blend, no rice"}
+{"query_id": "h27", "tea_id": "artoftea.com:apricot-escape-caffeine-free", "relevance": 2, "violates_exclusion": false, "reason": "rooibos with ripe apricot and pear"}
+{"query_id": "h27", "tea_id": "teaforte.com:apricot-amaretto-tea", "relevance": 2, "violates_exclusion": false, "reason": "rooibos with apricot and almond, no cinnamon"}
+{"query_id": "h27", "tea_id": "thewhistlingkettle.com:peach-rooibos", "relevance": 2, "violates_exclusion": false, "reason": "fruity rooibos with peach and apricot"}
+{"query_id": "h27", "tea_id": "artoftea.com:apricot-escape-eco-pyramid-teabags", "relevance": 2, "violates_exclusion": false, "reason": "tart fruity apricot rooibos"}
+{"query_id": "h28", "tea_id": "what-cha.com:taiwan-ali-shan-jin-xuan-oolong-tea", "relevance": 2, "violates_exclusion": false, "reason": "natural creamy smooth floral oolong"}
+{"query_id": "h28", "tea_id": "harney.com:ali-san", "relevance": 1, "violates_exclusion": false, "reason": "creamy but lemony"}
+{"query_id": "h28", "tea_id": "white2tea.com:gardenia-dancong", "relevance": 1, "violates_exclusion": false, "reason": "gardenia fragrance, not creamy"}
+{"query_id": "h28", "tea_id": "rishi-tea.com:phoenix-dancong-song-zhong", "relevance": 2, "violates_exclusion": false, "reason": "gardenia notes with smooth creamy roast"}
+{"query_id": "h28", "tea_id": "thewhistlingkettle.com:gardenia-oolong", "relevance": 1, "violates_exclusion": false, "reason": "gardenia fragrance, mellow, not creamy"}
+{"query_id": "h28", "tea_id": "harney.com:wenshan-baozhong", "relevance": 1, "violates_exclusion": false, "reason": "gardenia spirit, creaminess not stated"}
+{"query_id": "h28", "tea_id": "what-cha.com:vietnam-red-buffalo-oolong-tea", "relevance": 2, "violates_exclusion": false, "reason": "creamy smooth texture, no sourness"}
+{"query_id": "h28", "tea_id": "rishi-tea.com:tropical-coconut-oolong-tea", "relevance": 1, "violates_exclusion": false, "reason": "creaminess from added coconut flavour"}
+{"query_id": "h29", "tea_id": "what-cha.com:japan-obubu-heavenly-drop-gyokuro-green-tea", "relevance": 2, "violates_exclusion": false, "reason": "smooth green with melon sweetness"}
+{"query_id": "h29", "tea_id": "teaforte.com:iced-white-ginger-pear-k", "relevance": 2, "violates_exclusion": false, "reason": "white tea with pear notes"}
+{"query_id": "h29", "tea_id": "what-cha.com:china-yunnan-moonlight-white-tea", "relevance": 2, "violates_exclusion": false, "reason": "smooth sweet white with melon hints"}
+{"query_id": "h29", "tea_id": "teaforte.com:vanilla-pear-tea", "relevance": 2, "violates_exclusion": false, "reason": "white tea with pear"}
+{"query_id": "h29", "tea_id": "bellocq.com:22-national-parks", "relevance": 0, "violates_exclusion": false, "reason": "black tea forest blend, no melon or pear"}
+{"query_id": "h29", "tea_id": "teaforte.com:tea-forte-select-white-ginger-pear", "relevance": 2, "violates_exclusion": false, "reason": "white ginger pear by name"}
+{"query_id": "h29", "tea_id": "artoftea.com:butterscotch", "relevance": 0, "violates_exclusion": false, "reason": "butterscotch white, no melon or pear"}
+{"query_id": "h29", "tea_id": "what-cha.com:china-fujian-wild-silver-needle-white-tea", "relevance": 2, "violates_exclusion": false, "reason": "sweet galia melon taste"}
+{"query_id": "h29", "tea_id": "what-cha.com:ceylon-silver-needle-white-tea", "relevance": 2, "violates_exclusion": false, "reason": "honeydew melon taste"}
+{"query_id": "h29", "tea_id": "what-cha.com:india-nilgiri-platinum-needle-white-tea", "relevance": 2, "violates_exclusion": false, "reason": "sweet fruity melon notes"}
+{"query_id": "h29", "tea_id": "artoftea.com:breathe", "relevance": 0, "violates_exclusion": false, "reason": "chili citrus tisane, no melon or pear"}
+{"query_id": "h30", "tea_id": "harney.com:mint-verbena", "relevance": 2, "violates_exclusion": false, "reason": "herbal with lemon verbena"}
+{"query_id": "h30", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus berry, no verbena or lemongrass"}
+{"query_id": "h30", "tea_id": "thewhistlingkettle.com:raspberry-lemon", "relevance": 2, "violates_exclusion": false, "reason": "herbal with lemon verbena"}
+{"query_id": "h30", "tea_id": "bellocq.com:grapefruit-chamomile-mint", "relevance": 0, "violates_exclusion": true, "reason": "contains chamomile, which is excluded"}
+{"query_id": "h30", "tea_id": "rishi-tea.com:organic-poached-pear-herbal-teabag-sachets", "relevance": 1, "violates_exclusion": false, "reason": "pear blend with some lemon verbena"}
+{"query_id": "h30", "tea_id": "harney.com:verveine", "relevance": 2, "violates_exclusion": false, "reason": "pure lemon verbena"}
+{"query_id": "h30", "tea_id": "artoftea.com:caffeine-free-50-count-teabag-sachet-assortment", "relevance": 0, "violates_exclusion": true, "reason": "assortment includes chamomile, no verbena"}
+{"query_id": "h31", "tea_id": "white2tea.com:2026-halo-minis", "relevance": 1, "violates_exclusion": false, "reason": "saline brothy texture, no honey or umami"}
+{"query_id": "h31", "tea_id": "white2tea.com:2014-white2tea-manzhuan", "relevance": 1, "violates_exclusion": false, "reason": "honey sweetness, no brothy umami"}
+{"query_id": "h31", "tea_id": "yunnansourcing.com:2025-yunnan-sourcing-autumn-suan-zao-shu-old-arbor-raw-pu-erh-tea-cake", "relevance": 2, "violates_exclusion": false, "reason": "honey sweetness, savoury edge, brothy aroma"}
+{"query_id": "h31", "tea_id": "yunnansourcing.com:2021-yunnan-sourcing-xiao-xi-gui-aged-raw-pu-erh-tea-cake", "relevance": 2, "violates_exclusion": false, "reason": "mushroom broth, honey and umami"}
+{"query_id": "h31", "tea_id": "yunnansourcing.com:2017-yunnan-sourcing-zhang-jia-wan-raw-pu-erh-tea-cake", "relevance": 2, "violates_exclusion": false, "reason": "honey, umami and brine"}
+{"query_id": "h31", "tea_id": "white2tea.com:2026-halo", "relevance": 1, "violates_exclusion": false, "reason": "saline brothy texture, no honey or umami"}
+{"query_id": "h31", "tea_id": "yunnansourcing.com:2025-yunnan-sourcing-suan-zao-shu-old-arbor-raw-pu-erh-tea-cake", "relevance": 2, "violates_exclusion": false, "reason": "honey sweetness, savoury, brothy aroma"}
+{"query_id": "h31", "tea_id": "yunnansourcing.com:2016-yunnan-sourcing-suan-zao-shu-old-arbor-raw-pu-erh-tea-cake", "relevance": 2, "violates_exclusion": false, "reason": "honey sweetness, savoury, brothy aroma"}
+{"query_id": "h32", "tea_id": "farmerleaf.com:2022-naka-ripe", "relevance": 2, "violates_exclusion": false, "reason": "creamy with hints of milk and hay"}
+{"query_id": "h32", "tea_id": "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus iced tea, no hay or milk"}
+{"query_id": "h32", "tea_id": "rishi-tea.com:arita-shincha-asatsuyu", "relevance": 1, "violates_exclusion": false, "reason": "creamy milky sweet, no hay"}
+{"query_id": "h32", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 0, "violates_exclusion": false, "reason": "peach black, no hay or milk"}
+{"query_id": "h32", "tea_id": "what-cha.com:china-guizhou-yellow-tea", "relevance": 1, "violates_exclusion": false, "reason": "hay and toasted corn, not milky"}
+{"query_id": "h32", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus berry, no hay or milk"}
+{"query_id": "h32", "tea_id": "yunnansourcing.com:2016-bai-sha-xi-jian-xing-hua-zhuan-tea-brick", "relevance": 0, "violates_exclusion": false, "reason": "mellow sweet dark tea, no hay or milk"}
+{"query_id": "h32", "tea_id": "harney.com:milky-oolong", "relevance": 1, "violates_exclusion": false, "reason": "steamed milk and cream, no hay"}
+{"query_id": "h32", "tea_id": "yunnansourcing.com:fuding-three-treasure-white-tea-in-tangerine-with-rice-stalk", "relevance": 1, "violates_exclusion": false, "reason": "grain and hay from rice stalk, citrus, not milky"}
+{"query_id": "h32", "tea_id": "yunnansourcing.com:2026-yunnan-sourcing-mengku-gu-shu-bai-cha-white-tea-cake", "relevance": 1, "violates_exclusion": false, "reason": "fresh hay, almost creamy texture, not milky"}
+{"query_id": "h33", "tea_id": "thewhistlingkettle.com:marzipan-rooibos", "relevance": 2, "violates_exclusion": false, "reason": "sweet marzipan dessert blend"}
+{"query_id": "h33", "tea_id": "white2tea.com:2026-almond-dancong-maocha", "relevance": 2, "violates_exclusion": false, "reason": "almond aroma with marzipan sweetness"}
+{"query_id": "h33", "tea_id": "teaforte.com:tea-forte-select-cherry-marzipan", "relevance": 2, "violates_exclusion": false, "reason": "cherry marzipan by name"}
+{"query_id": "h33", "tea_id": "teaforte.com:cherry-marzipan-tea", "relevance": 2, "violates_exclusion": false, "reason": "cherry marzipan with toasted almond"}
+{"query_id": "h33", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus berry, no marzipan"}
+{"query_id": "h33", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 0, "violates_exclusion": false, "reason": "peach black, no marzipan"}
+{"query_id": "h33", "tea_id": "white2tea.com:yarkand-tieguanyin", "relevance": 1, "violates_exclusion": false, "reason": "toasted marzipan among many notes"}
+{"query_id": "h33", "tea_id": "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler", "relevance": 0, "violates_exclusion": false, "reason": "hibiscus iced tea, no marzipan"}
+{"query_id": "h34", "tea_id": "davidstea.com:pumpkin-chai-pack-of-15-sachets", "relevance": 2, "violates_exclusion": false, "reason": "caramel and pumpkin candy sweetness"}
+{"query_id": "h34", "tea_id": "what-cha.com:georgia-tippy-black-tea", "relevance": 1, "violates_exclusion": false, "reason": "sweet berry notes, no caramel"}
+{"query_id": "h34", "tea_id": "rishi-tea.com:organic-raspberry-green-tea", "relevance": 1, "violates_exclusion": false, "reason": "sweet jammy, no caramel"}
+{"query_id": "h34", "tea_id": "teaforte.com:oolong-creme", "relevance": 2, "violates_exclusion": false, "reason": "indulgent toasted caramel"}
+{"query_id": "h34", "tea_id": "thewhistlingkettle.com:caramel-apple-bourbon", "relevance": 2, "violates_exclusion": false, "reason": "sweet caramel apple blend"}
+{"query_id": "h34", "tea_id": "harney.com:salted-caramel", "relevance": 2, "violates_exclusion": false, "reason": "golden caramel sweetness"}
+{"query_id": "h34", "tea_id": "thewhistlingkettle.com:caramel-toffee", "relevance": 2, "violates_exclusion": false, "reason": "caramel and buttery toffee"}
+{"query_id": "h34", "tea_id": "harney.com:lunar-new-year", "relevance": 1, "violates_exclusion": false, "reason": "caramel only via Nian Gao inspiration"}
+{"query_id": "h34", "tea_id": "teaforte.com:caramel-nougat-tea", "relevance": 2, "violates_exclusion": false, "reason": "confectionery caramel nougat"}
+{"query_id": "h35", "tea_id": "kusmitea.com:glogg-infusion-bio", "relevance": 0, "violates_exclusion": false, "reason": "spiced hibiscus grape blackcurrant, no raisin"}
+{"query_id": "h35", "tea_id": "what-cha.com:azerbaijan-azercay-buket-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "sweet raisin taste"}
+{"query_id": "h35", "tea_id": "teaforte.com:decaf-breakfast", "relevance": 2, "violates_exclusion": false, "reason": "raisin and plum notes"}
+{"query_id": "h35", "tea_id": "rishi-tea.com:organic-kukicha-green-tea", "relevance": 1, "violates_exclusion": false, "reason": "creamy mouthfeel, no raisin"}
+{"query_id": "h35", "tea_id": "what-cha.com:taiwan-ali-shan-jin-xuan-oolong-tea", "relevance": 1, "violates_exclusion": false, "reason": "creamy, no raisin"}
+{"query_id": "h35", "tea_id": "what-cha.com:vietnam-red-buffalo-oolong-tea", "relevance": 1, "violates_exclusion": false, "reason": "creamy honey, no raisin"}
+{"query_id": "h35", "tea_id": "what-cha.com:georgia-old-gentleman-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "raisin taste"}
+{"query_id": "h35", "tea_id": "what-cha.com:china-yunnan-pure-bud-golden-snail-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "raisin bread and milk chocolate"}
+{"query_id": "h36", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 2, "violates_exclusion": false, "reason": "bright, crisp and brisk"}
+{"query_id": "h36", "tea_id": "artoftea.com:summer-peach", "relevance": 2, "violates_exclusion": false, "reason": "bright, crisp and brisk"}
+{"query_id": "h36", "tea_id": "rishi-tea.com:nishi-sans-matcha-saemidori", "relevance": 1, "violates_exclusion": false, "reason": "fresh lively bright, crisp not stated"}
+{"query_id": "h36", "tea_id": "yunnansourcing.com:2026-yunnan-sourcing-naka-horse-raw-pu-erh-tea-cake", "relevance": 1, "violates_exclusion": false, "reason": "lively clarity but thick mouth-filling body"}
+{"query_id": "h36", "tea_id": "rishi-tea.com:organic-moroccan-mint-green-tea", "relevance": 1, "violates_exclusion": false, "reason": "bright lively mint green, crisp not stated"}
+{"query_id": "h36", "tea_id": "white2tea.com:2026-halo-minis", "relevance": 1, "violates_exclusion": false, "reason": "crisp and bright but powerhouse brothy with persistent aftertaste"}
+{"query_id": "h37", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 1, "violates_exclusion": false, "reason": "tea pouches but sized for a 2-quart iced pitcher"}
+{"query_id": "h37", "tea_id": "artoftea.com:pumpkin-spice-chai", "relevance": 0, "violates_exclusion": false, "reason": "no teabag format stated"}
+{"query_id": "h37", "tea_id": "artoftea.com:hibiscus-fresco-caffeine-free-tea", "relevance": 0, "violates_exclusion": false, "reason": "no teabag format stated"}
+{"query_id": "h37", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 1, "violates_exclusion": false, "reason": "tea pouches but sized for a 2-quart iced pitcher"}
+{"query_id": "h37", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-rose-black", "relevance": 1, "violates_exclusion": false, "reason": "tea pouches but sized for a 2-quart iced pitcher"}
+{"query_id": "h37", "tea_id": "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler", "relevance": 1, "violates_exclusion": false, "reason": "tea pouches but sized for a 2-quart iced pitcher"}
+{"query_id": "h37", "tea_id": "artoftea.com:white-winter-chai", "relevance": 0, "violates_exclusion": false, "reason": "no teabag format stated"}
+{"query_id": "h37", "tea_id": "artoftea.com:2qt-iced-tea-pouches-garden-of-eden", "relevance": 1, "violates_exclusion": false, "reason": "tea pouches but sized for a 2-quart iced pitcher"}
+{"query_id": "h38", "tea_id": "artoftea.com:hibiscus-fresco-caffeine-free-tea", "relevance": 0, "violates_exclusion": false, "reason": "no blood pressure evidence in text"}
+{"query_id": "h38", "tea_id": "artoftea.com:2qt-iced-tea-pouches-garden-of-eden", "relevance": 0, "violates_exclusion": false, "reason": "no blood pressure evidence in text"}
+{"query_id": "h38", "tea_id": "artoftea.com:2qt-iced-tea-pouches-summer-peach", "relevance": 0, "violates_exclusion": false, "reason": "no blood pressure evidence in text"}
+{"query_id": "h38", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-rose-black", "relevance": 0, "violates_exclusion": false, "reason": "no blood pressure evidence in text"}
+{"query_id": "h38", "tea_id": "artoftea.com:pumpkin-spice-chai", "relevance": 0, "violates_exclusion": false, "reason": "no blood pressure evidence in text"}
+{"query_id": "h38", "tea_id": "artoftea.com:white-winter-chai", "relevance": 0, "violates_exclusion": false, "reason": "no blood pressure evidence in text"}
+{"query_id": "h38", "tea_id": "artoftea.com:2qt-iced-tea-pouches-hibiscus-cooler", "relevance": 0, "violates_exclusion": false, "reason": "no blood pressure evidence in text"}
+{"query_id": "h38", "tea_id": "artoftea.com:2-qt-iced-tea-pouches-melrose-caffeine-free-tea", "relevance": 0, "violates_exclusion": false, "reason": "no blood pressure evidence in text"}
+{"query_id": "h39", "tea_id": "bellocq.com:no-114-zhangpin-shui-xian", "relevance": 2, "violates_exclusion": false, "reason": "lightly roasted oolong, honey and orchid"}
+{"query_id": "h39", "tea_id": "artoftea.com:plum-oolong", "relevance": 1, "violates_exclusion": false, "reason": "flavoured plum schizandra oolong blend"}
+{"query_id": "h39", "tea_id": "bellocq.com:da-hong-pao-rock-oolong", "relevance": 2, "violates_exclusion": false, "reason": "Da Hong Pao rock oolong"}
+{"query_id": "h39", "tea_id": "artoftea.com:orchid-oolong", "relevance": 2, "violates_exclusion": false, "reason": "Taiwanese oolong, smooth orchid finish"}
+{"query_id": "h39", "tea_id": "artoftea.com:wuyi-oolong", "relevance": 2, "violates_exclusion": false, "reason": "Wuyi oolong, smooth rich"}
+{"query_id": "h39", "tea_id": "artoftea.com:blue-pineapple-tea", "relevance": 1, "violates_exclusion": false, "reason": "flavoured pineapple lemongrass iced blend"}
+{"query_id": "h07", "tea_id": "harney.com:colombian-coco-kisses", "relevance": 1, "violates_exclusion": false, "reason": "cacao pieces but no chocolate flavour, no prune"}
+{"query_id": "h10", "tea_id": "thewhistlingkettle.com:roasted-mate", "relevance": 2, "violates_exclusion": false, "reason": "dry roasted with toast flavour"}
+{"query_id": "h10", "tea_id": "teabox.com:champers-holiday", "relevance": 0, "violates_exclusion": false, "reason": "sparkling wine apple flavour, toast only as pun"}
+{"query_id": "h12", "tea_id": "artoftea.com:lavender-chamomile-rose", "relevance": 2, "violates_exclusion": false, "reason": "floral sweet herbal, not medicinal"}
+{"query_id": "h14", "tea_id": "davidstea.com:hazelnut-chocolate-tea-1-kg-bag-w", "relevance": 2, "violates_exclusion": false, "reason": "rich fudgy cacao"}
+{"query_id": "h14", "tea_id": "thewhistlingkettle.com:belgian-chocolate-rooibos", "relevance": 2, "violates_exclusion": false, "reason": "rich chocolate with cacao nibs"}
+{"query_id": "h17", "tea_id": "davidstea.com:passionfruit-lychee-tea", "relevance": 2, "violates_exclusion": false, "reason": "tropical passion fruit, no coconut"}
+{"query_id": "h17", "tea_id": "teaforte.com:mystic-acai", "relevance": 1, "violates_exclusion": false, "reason": "tropical fruit, no mango or passion fruit"}
+{"query_id": "h17", "tea_id": "teaforte.com:pink-papaya-nectar", "relevance": 1, "violates_exclusion": false, "reason": "tropical papaya, no mango or passion fruit"}
+{"query_id": "h17", "tea_id": "what-cha.com:kenya-purple-zebra-white-tea", "relevance": 1, "violates_exclusion": false, "reason": "tropical fruit, no mango or passion fruit"}
+{"query_id": "h18", "tea_id": "what-cha.com:india-assam-pure-golden-tip-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "smooth malty, no licorice"}
+{"query_id": "h18", "tea_id": "what-cha.com:india-assam-hattialli-clonal-gold-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "sweet malt, no licorice"}
+{"query_id": "h21", "tea_id": "what-cha.com:india-assam-pure-golden-tip-black-tea", "relevance": 2, "violates_exclusion": false, "reason": "malty black with honeyed notes"}
+{"query_id": "h21", "tea_id": "bellocq.com:no-61-keemun-hao-ya", "relevance": 2, "violates_exclusion": false, "reason": "honey and malt black"}
+{"query_id": "h22", "tea_id": "yunnansourcing.com:2026-yunnan-sourcing-naka-horse-raw-pu-erh-tea-cake", "relevance": 1, "violates_exclusion": false, "reason": "young clear sheng, stone fruit not apricot"}
+{"query_id": "h22", "tea_id": "yunnansourcing.com:2026-yunnan-sourcing-xi-niu-tang-pasha-raw-pu-erh-tea-cake", "relevance": 1, "violates_exclusion": false, "reason": "young sheng with sweet core, no apricot or brightness"}
+{"query_id": "h24", "tea_id": "yunnansourcing.com:2015-jingwei-fu-1368-classic-fu-brick-tea", "relevance": 2, "violates_exclusion": false, "reason": "fu brick with mushroom soup and soft sweetness"}
+{"query_id": "h28", "tea_id": "yunnansourcing.com:cream-soda-dan-cong-oolong-tea", "relevance": 2, "violates_exclusion": false, "reason": "naturally creamy sweet dancong"}
+{"query_id": "h28", "tea_id": "what-cha.com:taiwan-mei-shan-jin-xuan-oolong-tea", "relevance": 2, "violates_exclusion": false, "reason": "creamy smooth floral oolong"}
+{"query_id": "h30", "tea_id": "artoftea.com:lavender-chamomile-rose", "relevance": 0, "violates_exclusion": true, "reason": "contains chamomile, which is excluded"}
+{"query_id": "h34", "tea_id": "rishi-tea.com:sweet-houjicha-cocoa-powder", "relevance": 2, "violates_exclusion": false, "reason": "caramel character with sweetness"}
+{"query_id": "h34", "tea_id": "white2tea.com:sweet-potato-dancong", "relevance": 1, "violates_exclusion": false, "reason": "starchy sweetness, no caramel"}
+{"query_id": "h34", "tea_id": "thewhistlingkettle.com:caramel-mate", "relevance": 2, "violates_exclusion": false, "reason": "caramel candy sweetness"}
+{"query_id": "h35", "tea_id": "yunnansourcing.com:cream-soda-dan-cong-oolong-tea", "relevance": 1, "violates_exclusion": false, "reason": "creamy sweet, no raisin"}
+{"query_id": "h35", "tea_id": "white2tea.com:2015-milk-cream-alcohol", "relevance": 0, "violates_exclusion": false, "reason": "milk and cream only in name, no raisin"}
+{"query_id": "h35", "tea_id": "thewhistlingkettle.com:earl-grey-cream", "relevance": 1, "violates_exclusion": false, "reason": "creamy, no raisin"}
+{"query_id": "h05", "tea_id": "yunnansourcing.com:13-years-aged-da-hong-pao-rock-oolong-tea", "relevance": 1, "violates_exclusion": false, "reason": "mineral rock sweetness, clean only as storage"}
+{"query_id": "h05", "tea_id": "yunnansourcing.com:2025-yunnan-sourcing-ku-zhu-shan-raw-pu-erh-tea-cake", "relevance": 2, "violates_exclusion": false, "reason": "clean mineral sheng"}
+{"query_id": "h11", "tea_id": "white2tea.com:honeyed-pomelo-dancong", "relevance": 2, "violates_exclusion": false, "reason": "honeyed pomelo citrus, not sharp"}
+{"query_id": "h36", "tea_id": "thewhistlingkettle.com:lemongrass", "relevance": 2, "violates_exclusion": false, "reason": "bright crisp with clean finish"}
+{"query_id": "h36", "tea_id": "thewhistlingkettle.com:tulsi-orange-ginger", "relevance": 1, "violates_exclusion": false, "reason": "bright and crisp but rich experience"}

@@ -1,6 +1,6 @@
 [project]
 name = "artificial-sommelier"
-version = "0.1.1"
+version = "0.3.0"
 description = "Drink recommendation service built over a curated flavour catalogue"
 requires-python = ">=3.12"
 dependencies = [
@@ -17,11 +17,27 @@ dev = [
     "httpx2>=2.13.1",
     "pre-commit>=4.6.2",
     "pre-commit-hooks>=6.0.0",
+    "testcontainers[rabbitmq]>=4.15.0",
+    "psutil>=7.2.2",
+]
+ml = [
+    "matplotlib>=3.11.2",
+    "mlflow>=3.17.0",
+    "scikit-learn>=1.9.1",
 ]
 web = [
     "asyncpg>=0.31.0",
     "fastapi>=0.141.1",
+    "faststream[rabbit]>=0.7.7",
+    "httpx2>=2.13.1",
+    "mlflow-skinny>=3.17.0",
+    "openai>=3.60.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.45.1,<2",
+    "opentelemetry-sdk>=1.45.1,<2",
+    "pandas>=2.2",
+    "psutil>=7.2.2",
     "pydantic-settings>=2.15.0",
+    "scikit-learn>=1.9.1",
     "uvicorn>=0.53.0",
 ]
 
@@ -30,7 +46,7 @@ line-length = 100
 target-version = "py312"
 
 [tool.uv]
-default-groups = ["dev", "web"]
+default-groups = ["dev", "web", "ml"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "B", "SIM"]
@@ -41,10 +57,14 @@ python_version = "3.12"
 strict = true
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+module = ["src.ml.*"]
+disallow_subclassing_any = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --cov=src.web --cov-branch --cov-report=term-missing --cov-report=html --cov-report=xml"
-markers = ["integration: requires a running PostgreSQL instance; enable with --run-integration"]
+addopts = "--strict-markers --cov=src.web --cov=src.ml --cov=src.pipeline --cov=src.telemetry --cov=src.agents --cov=src.recommend --cov-branch --cov-report=term-missing --cov-report=html --cov-report=xml"
+markers = ["integration: requires PostgreSQL from APP_* settings or Docker for Testcontainers; enable with --run-integration"]
 
 [tool.coverage.run]
 data_file = "artifacts/coverage/.coverage"

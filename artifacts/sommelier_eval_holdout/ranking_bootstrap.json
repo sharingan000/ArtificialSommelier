@@ -1,0 +1,32 @@
+{
+ "hybrid_v5_vs_profiles_only_v5": {
+  "mean_diff": 0.051,
+  "ci95": [
+   -0.013,
+   0.12
+  ],
+  "wins": 8,
+  "ties": 26,
+  "losses": 5
+ },
+ "hybrid_v5_vs_hybrid_v6": {
+  "mean_diff": 0.581,
+  "ci95": [
+   0.333,
+   0.838
+  ],
+  "wins": 21,
+  "ties": 15,
+  "losses": 3
+ },
+ "hybrid_v5_vs_tfidf_baseline": {
+  "mean_diff": 0.081,
+  "ci95": [
+   -0.026,
+   0.179
+  ],
+  "wins": 12,
+  "ties": 23,
+  "losses": 4
+ }
+}

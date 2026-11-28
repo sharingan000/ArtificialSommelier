@@ -1,0 +1,4 @@
+﻿run_name: dictionary-baseline
+model: dictionary
+description: Keyword baseline. Vocabulary is every canonical descriptor annotated at least twice in train; a descriptor is predicted when one of its spellings occurs. Negation is ignored.
+dictionary_min_count: 2

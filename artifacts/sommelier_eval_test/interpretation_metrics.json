@@ -1,0 +1,16 @@
+{
+ "search_rate": 1.0,
+ "wanted_precision": 0.75,
+ "wanted_recall": 0.8632,
+ "wanted_f1": 0.789,
+ "exclude_recall": 0.7333,
+ "soft_as_hard_rate": 0.0,
+ "avoid_recall": 0.7143,
+ "category_accuracy": 0.9744,
+ "offtopic_without_search": 1.0,
+ "latency_p50_s": 5.07,
+ "latency_p95_s": 36.83,
+ "mean_input_tokens": 6185.675,
+ "mean_output_tokens": 306.875,
+ "failed_queries": 0.0
+}

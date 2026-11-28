@@ -1,0 +1,100 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: Pipeline
+    folder: Artificial Sommelier
+    interval: 10s
+    rules:
+      - uid: sommelier-queue-full
+        title: Task queue above 90 percent capacity
+        condition: B
+        for: 1m
+        noDataState: NoData
+        execErrState: Error
+        annotations:
+          summary: The task queue has stayed above 90% of its ready-message limit for one minute.
+          __dashboardUid__: sommelier-pipeline
+          __panelId__: '1'
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 300, to: 0}
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: |
+                max by (queue) (rabbitmq_detailed_queue_messages_ready)
+                / on (queue) (max by (queue) (sommelier_queue_limit) > 0)
+          - refId: B
+            datasourceUid: __expr__
+            relativeTimeRange: {from: 0, to: 0}
+            model:
+              refId: B
+              datasource: {type: __expr__, uid: __expr__}
+              type: math
+              expression: '$A > 0.9'
+      - uid: sommelier-dead-letter
+        title: Dead letters awaiting inspection
+        condition: B
+        for: 10s
+        noDataState: NoData
+        execErrState: Error
+        annotations:
+          summary: A message is waiting in the dead-letter queue.
+          __dashboardUid__: sommelier-pipeline
+          __panelId__: '8'
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 300, to: 0}
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: 'max by (queue) (rabbitmq_detailed_queue_messages{queue=~".+[.]dlq"})'
+          - refId: B
+            datasourceUid: __expr__
+            relativeTimeRange: {from: 0, to: 0}
+            model:
+              refId: B
+              datasource: {type: __expr__, uid: __expr__}
+              type: math
+              expression: '$A > 0'
+      - uid: sommelier-llm-shed
+        title: LLM requests shed
+        condition: B
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: LLM gateway requests were shed by the local limiter or rate-limited upstream in the last five minutes.
+          description: >-
+            Counts LLM requests with outcome busy (the local limiter of 2 concurrent calls and
+            20 requests per minute gave up waiting) or rate_limited (the upstream gateway answered 429).
+            The threshold is zero because the limiter is sized to absorb normal load, so every shed
+            request means a user received HTTP 503 or a degraded agent answer. The five-minute window
+            keeps a single event visible for five minutes, so the rule fires about two minutes after any
+            shed request and resolves about five minutes after the last one. The two-minute pending period
+            requires the condition on several consecutive evaluations, which avoids a notification from one
+            evaluation of an extrapolated increase. No data means no shed requests and is treated as OK.
+          __dashboardUid__: sommelier-agents
+          __panelId__: '1'
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 300, to: 0}
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: 'sum(increase(sommelier_llm_requests_total{outcome=~"busy|rate_limited"}[5m]))'
+          - refId: B
+            datasourceUid: __expr__
+            relativeTimeRange: {from: 0, to: 0}
+            model:
+              refId: B
+              datasource: {type: __expr__, uid: __expr__}
+              type: math
+              expression: '$A > 0'

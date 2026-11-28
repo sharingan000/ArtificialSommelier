@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: Pipeline
+    orgId: 1
+    folder: Artificial Sommelier
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards
