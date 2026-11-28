@@ -29,7 +29,9 @@ web = [
     "asyncpg>=0.31.0",
     "fastapi>=0.141.1",
     "faststream[rabbit]>=0.7.7",
+    "httpx2>=2.13.1",
     "mlflow-skinny>=3.17.0",
+    "openai>=3.60.0",
     "opentelemetry-exporter-otlp-proto-http>=1.45.1,<2",
     "opentelemetry-sdk>=1.45.1,<2",
     "pandas>=2.2",
@@ -61,7 +63,7 @@ disallow_subclassing_any = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --cov=src.web --cov=src.ml --cov=src.pipeline --cov=src.telemetry --cov-branch --cov-report=term-missing --cov-report=html --cov-report=xml"
+addopts = "--strict-markers --cov=src.web --cov=src.ml --cov=src.pipeline --cov=src.telemetry --cov=src.agents --cov=src.recommend --cov-branch --cov-report=term-missing --cov-report=html --cov-report=xml"
 markers = ["integration: requires PostgreSQL from APP_* settings or Docker for Testcontainers; enable with --run-integration"]
 
 [tool.coverage.run]

@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artificial Sommelier</title>
+<style>
+:root {
+  --bg: #f7f1e6;
+  --surface: #fffdf8;
+  --surface-2: #f1e8d8;
+  --border: #e2d4bc;
+  --text: #34251a;
+  --muted: #7a6654;
+  --accent: #8a4b22;
+  --accent-strong: #6e3815;
+  --accent-soft: #f3e2d0;
+  --green: #4f7a32;
+  --green-soft: #e4efd8;
+  --grey-soft: #ece7df;
+  --orange: #b35a12;
+  --orange-soft: #fbe3cc;
+  --red: #a33a2a;
+  --red-soft: #f8dfd9;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 4px 14px rgba(60, 40, 20, .06);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 17px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+header.top { background: var(--surface); border-bottom: 1px solid var(--border); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding-top: 14px; padding-bottom: 10px; }
+h1 { margin: 0; font-size: 1.45rem; color: var(--accent-strong); letter-spacing: .01em; }
+h1 span { color: var(--muted); font-weight: 400; font-size: 1rem; margin-left: 6px; }
+.status { display: flex; flex-wrap: wrap; gap: 6px; font-size: .85rem; }
+.status .pill { background: var(--surface-2); border-radius: 999px; padding: 2px 10px; color: var(--muted); }
+.status .pill.ok { background: var(--green-soft); color: var(--green); }
+.status .pill.bad { background: var(--red-soft); color: var(--red); }
+nav.tabs { display: flex; gap: 4px; margin-top: 8px; overflow-x: auto; }
+nav.tabs button {
+  border: 0; background: transparent; padding: 10px 16px; border-radius: 10px 10px 0 0;
+  cursor: pointer; color: var(--muted); font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent;
+}
+nav.tabs button[aria-selected="true"] { color: var(--accent-strong); border-bottom-color: var(--accent); background: var(--bg); }
+main { padding: 18px 0 28px; }
+.panel[hidden] { display: none; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.toolbar .grow { flex: 1; }
+.btn {
+  border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 10px;
+  padding: 8px 16px; cursor: pointer; font-weight: 600;
+}
+.btn:hover:not(:disabled) { background: var(--accent-strong); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.ghost:hover:not(:disabled) { background: var(--accent-soft); }
+.btn.ok { background: var(--green); border-color: var(--green); }
+.btn.no { background: transparent; color: var(--red); border-color: var(--red); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.log {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; min-height: 46vh; max-height: 64vh; overflow-y: auto; box-shadow: var(--shadow);
+}
+.empty { color: var(--muted); text-align: center; margin: 12vh 0; }
+.msg { margin: 10px 0; display: flex; flex-direction: column; }
+.msg.user { align-items: flex-end; }
+.bubble { max-width: min(760px, 92%); padding: 10px 14px; border-radius: 14px; overflow-wrap: anywhere; }
+.msg.user .bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+.msg.bot .bubble { background: var(--surface-2); border-bottom-left-radius: 4px; }
+.msg.error .bubble { background: var(--red-soft); color: var(--red); border: 1px solid #ebbcb2; }
+.msg.bot .bubble p { margin: 0 0 .5em; }
+.msg.bot .bubble p:last-child, .msg.bot .bubble ul:last-child, .msg.bot .bubble ol:last-child { margin-bottom: 0; }
+.msg.bot .bubble ul, .msg.bot .bubble ol { margin: 0 0 .5em; padding-left: 1.4em; }
+.msg .sent-photo { max-width: 160px; max-height: 160px; border-radius: 10px; margin-bottom: 6px; display: block; }
+.meta { font-size: .74rem; color: var(--muted); margin-top: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.chip { font-size: .8rem; border-radius: 999px; padding: 1px 9px; background: var(--grey-soft); color: var(--muted); }
+.chip.tool { font-family: Consolas, "Courier New", monospace; font-size: .74rem; }
+.chip.tool.fail { background: var(--red-soft); color: var(--red); }
+.chip.match { background: var(--green-soft); color: var(--green); }
+.chip.avoid { background: var(--orange-soft); color: var(--orange); }
+.chip.removable { cursor: pointer; border: 0; }
+.chip.removable::after { content: " ×"; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 10px; width: 100%; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow);
+}
+.card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+.card .sub { font-size: .85rem; color: var(--muted); }
+.card .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .88rem; }
+.badge { font-size: .78rem; border-radius: 6px; padding: 1px 7px; background: var(--accent-soft); color: var(--accent-strong); }
+.badge.out { background: var(--red-soft); color: var(--red); }
+.price { font-weight: 600; }
+.card a { margin-top: auto; padding-top: 6px; color: var(--accent); font-weight: 600; text-decoration: none; }
+.card a:hover { text-decoration: underline; }
+.photo-box { margin-top: 8px; background: var(--surface); border: 1px dashed var(--border); border-radius: 10px; padding: 8px 12px; font-size: .9rem; max-width: min(760px, 92%); }
+.photo-box dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 4px 0 0; }
+.photo-box dt { color: var(--muted); }
+.photo-box dd { margin: 0; }
+.action-card { margin-top: 8px; border: 2px solid var(--orange); background: var(--orange-soft); border-radius: 12px; padding: 10px 14px; max-width: min(760px, 92%); }
+.action-card .title { font-weight: 700; color: var(--orange); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+.action-card .summary { margin: 4px 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.action-card .buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.typing { display: inline-flex; gap: 4px; padding: 12px 16px; }
+.typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite ease-in-out; }
+.typing i:nth-child(2) { animation-delay: .2s; }
+.typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.composer { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+.composer textarea {
+  flex: 1; resize: none; min-height: 48px; max-height: 180px; padding: 11px 13px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+}
+textarea:focus, input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.icon-btn { width: 48px; height: 48px; padding: 0; font-size: 1.3rem; flex: none; }
+.preview { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: .88rem; color: var(--muted); }
+.preview img { height: 64px; border-radius: 8px; border: 1px solid var(--border); }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field input, .field select, .token input {
+  padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+}
+.token { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.token input { min-width: 0; flex: 1 1 220px; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+.box h2 { margin: 0 0 4px; font-size: 1.05rem; color: var(--accent-strong); }
+.box .hint { margin: 0 0 8px; font-size: .85rem; color: var(--muted); }
+.picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.picker input { flex: 1 1 160px; min-width: 0; padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.picker select { padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 10px; }
+.cats label { display: flex; gap: 6px; align-items: center; font-size: .92rem; cursor: pointer; }
+.cats input { width: 18px; height: 18px; accent-color: var(--accent); }
+.submit-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 14px 0 6px; }
+.notice { margin: 10px 0; padding: 10px 14px; border-radius: 10px; background: var(--red-soft); color: var(--red); white-space: pre-wrap; }
+.notice[hidden] { display: none; }
+.summary-line { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+@media (max-width: 560px) {
+  html { font-size: 16px; }
+  .log { min-height: 52vh; padding: 10px; }
+  .bubble, .photo-box, .action-card { max-width: 100%; }
+  .cards { grid-template-columns: 1fr; }
+  .form { grid-template-columns: 1fr; }
+  nav.tabs button { padding: 8px 10px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Artificial Sommelier<span>подбор чая по вкусу</span></h1>
+    <div class="status" id="status"><span class="pill">Загрузка статуса…</span></div>
+  </div>
+  <div class="wrap">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="sommelier" aria-selected="true">Сомелье</button>
+      <button role="tab" data-tab="structured" aria-selected="false">Подбор по настройкам</button>
+      <button role="tab" data-tab="operator" aria-selected="false">Оператор</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel" id="panel-sommelier" role="tabpanel">
+    <div class="toolbar">
+      <span class="grow meta" id="s-conv"></span>
+      <button class="btn ghost" id="s-new" type="button">Новый диалог</button>
+    </div>
+    <div class="log" id="s-log" aria-live="polite"></div>
+    <div class="preview" id="s-preview" hidden>
+      <img id="s-preview-img" alt="Фото для отправки">
+      <span id="s-preview-text"></span>
+      <button class="btn ghost" id="s-preview-clear" type="button">Убрать</button>
+    </div>
+    <form class="composer" id="s-form">
+      <input type="file" id="s-file" accept="image/jpeg,image/png,image/webp" hidden>
+      <button class="btn ghost icon-btn" id="s-attach" type="button" title="Прикрепить фото упаковки" aria-label="Прикрепить фото">Фото</button>
+      <textarea id="s-text" rows="1" maxlength="1000" placeholder="Опишите, какой чай хочется. Enter: отправить, Shift+Enter: новая строка"></textarea>
+      <button class="btn" id="s-send" type="submit">Отправить</button>
+    </form>
+  </section>
+
+  <section class="panel" id="panel-structured" role="tabpanel" hidden>
+    <div class="notice" id="p-error" hidden></div>
+    <div class="form">
+      <div class="box">
+        <h2>Хочу</h2>
+        <p class="hint">Ноты вкуса и аромата с весом важности (до 8).</p>
+        <div class="picker">
+          <input id="p-want-input" list="p-vocab" placeholder="например, floral" autocomplete="off">
+          <select id="p-want-weight" aria-label="Вес">
+            <option value="1">важно (1.0)</option>
+            <option value="0.6">желательно (0.6)</option>
+            <option value="0.3">слегка (0.3)</option>
+          </select>
+          <button class="btn ghost" type="button" id="p-want-add">Добавить</button>
+        </div>
+        <div class="chips" id="p-want-list"></div>
+      </div>
+      <div class="box">
+        <h2>Лучше без</h2>
+        <p class="hint">Понижают оценку, но не убирают чай (до 8).</p>
+        <div class="picker">
+          <input id="p-avoid-input" list="p-vocab" placeholder="например, bitter" autocomplete="off">
+          <button class="btn ghost" type="button" id="p-avoid-add">Добавить</button>
+        </div>
+        <div class="chips" id="p-avoid-list"></div>
+      </div>
+      <div class="box">
+        <h2>Исключить</h2>
+        <p class="hint">Чай с этой нотой не попадёт в выдачу (до 12).</p>
+        <div class="picker">
+          <input id="p-exclude-input" list="p-vocab" placeholder="например, smoky" autocomplete="off">
+          <button class="btn ghost" type="button" id="p-exclude-add">Добавить</button>
+        </div>
+        <div class="chips" id="p-exclude-list"></div>
+      </div>
+      <div class="box">
+        <h2>Категории</h2>
+        <p class="hint">Пусто означает любые (до 6).</p>
+        <div class="cats" id="p-cats"><span class="meta">Загрузка словаря…</span></div>
+      </div>
+    </div>
+    <datalist id="p-vocab"></datalist>
+    <div class="submit-row">
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px">Сколько чаёв
+        <input type="number" id="p-limit" min="1" max="10" value="3" style="width:5em">
+      </label>
+      <button class="btn" type="button" id="p-run">Подобрать</button>
+      <button class="btn ghost" type="button" id="p-reset">Сбросить</button>
+    </div>
+    <div id="p-result"></div>
+  </section>
+
+  <section class="panel" id="panel-operator" role="tabpanel" hidden>
+    <div class="toolbar token">
+      <label for="o-token">Токен оператора</label>
+      <input type="password" id="o-token" autocomplete="off" placeholder="X-Operator-Token">
+      <button class="btn ghost" id="o-new" type="button">Новый диалог</button>
+    </div>
+    <div class="log" id="o-log" aria-live="polite"></div>
+    <form class="composer" id="o-form">
+      <textarea id="o-text" rows="1" maxlength="1000" placeholder="Вопрос оператору: состояние каталога, качество, проверки"></textarea>
+      <button class="btn" id="o-send" type="submit">Отправить</button>
+    </form>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const REQUEST_TIMEOUT_MS = 180000;
+const MAX_IMAGE_SIDE = 1280;
+const MAX_DATA_URL_CHARS = 5500000;
+const CATEGORY_LABELS = {
+  puerh_raw: "шэн пуэр", puerh_ripe: "шу пуэр", puerh: "пуэр (любой)", heicha: "хэй ча",
+  black: "красный (чёрный)", green: "зелёный", oolong: "улун", white: "белый", yellow: "жёлтый",
+  matcha: "матча", herbal: "травяной", rooibos: "ройбуш", mate: "мате", chai: "масала-чай", flavored: "ароматизированный",
+};
+const CONFIDENCE_LABELS = { low: "низкая", medium: "средняя", high: "высокая" };
+const OUTCOME_LABELS = { answered: "ответ", pending_action: "ждёт подтверждения", step_limit: "достигнут лимит шагов" };
+const DETAIL_LABELS = {
+  conversation_busy: "Диалог ещё обрабатывает предыдущее сообщение.",
+  conversation_not_found: "Диалог не найден. Начат новый диалог, отправьте сообщение ещё раз.",
+  action_not_pending: "Это действие уже решено или устарело.",
+  operator_token_required: "Нужен корректный токен оператора.",
+  operator_disabled: "Агент оператора отключён на сервере.",
+  catalog_not_indexed: "Каталог ещё не проиндексирован.",
+  database_unavailable: "База данных недоступна.",
+};
+
+const store = {
+  memory: new Map(),
+  get(key) {
+    try { return sessionStorage.getItem(key); } catch { return this.memory.get(key) || null; }
+  },
+  set(key, value) {
+    if (value) this.memory.set(key, value); else this.memory.delete(key);
+    try { if (value) sessionStorage.setItem(key, value); else sessionStorage.removeItem(key); } catch { }
+  },
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+
+function safeHref(value) {
+  if (typeof value !== "string" || !/^https?:\/\//i.test(value)) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch { return null; }
+}
+
+function appendInline(parent, text) {
+  text.split(/\*\*(.+?)\*\*/g).forEach((part, index) => {
+    if (!part) return;
+    parent.appendChild(index % 2 ? el("strong", null, part) : document.createTextNode(part));
+  });
+}
+
+function formatText(text) {
+  const fragment = document.createDocumentFragment();
+  let paragraph = null;
+  let list = null;
+  for (const line of String(text || "").split(/\r?\n/)) {
+    const bullet = line.match(/^\s*[-*•]\s+(.*)$/);
+    const numbered = line.match(/^\s*(\d+)[.)]\s+(.*)$/);
+    if (bullet || numbered) {
+      const tag = bullet ? "UL" : "OL";
+      if (!list || list.tagName !== tag) { list = el(tag.toLowerCase()); fragment.appendChild(list); }
+      const item = el("li");
+      if (numbered) item.value = Number(numbered[1]);
+      appendInline(item, bullet ? bullet[1] : numbered[2]);
+      list.appendChild(item);
+      paragraph = null;
+    } else if (!line.trim()) {
+      paragraph = null; list = null;
+    } else {
+      list = null;
+      if (paragraph) paragraph.appendChild(el("br"));
+      else { paragraph = el("p"); fragment.appendChild(paragraph); }
+      appendInline(paragraph, line);
+    }
+  }
+  return fragment;
+}
+
+function categoryLabel(code) { return CATEGORY_LABELS[code] || code || ""; }
+
+function priceLabel(price, currency, grams) {
+  if (price === null || price === undefined) return null;
+  const amount = Number(price).toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+  const unit = currency === "RUB" ? "₽" : (currency || "");
+  const label = `${amount} ${unit}`.trim();
+  return grams ? `${label} / ${Number(grams).toLocaleString("ru-RU")} г` : label;
+}
+
+function chipList(items, className, prefix) {
+  const box = el("div", "chips");
+  (items || []).forEach((item) => box.appendChild(el("span", `chip ${className}`, prefix ? `${prefix} ${item}` : item)));
+  return box;
+}
+
+function teaCard(tea) {
+  const card = el("article", "card");
+  card.appendChild(el("h3", null, tea.name || "Без названия"));
+  const sub = [tea.brand, tea.shop].filter(Boolean).join(" · ");
+  if (sub) card.appendChild(el("div", "sub", sub));
+  const row = el("div", "row");
+  if (tea.category) row.appendChild(el("span", "badge", categoryLabel(tea.category)));
+  if (tea.price) row.appendChild(el("span", "price", tea.price));
+  if (tea.in_stock === false) row.appendChild(el("span", "badge out", "нет в наличии"));
+  card.appendChild(row);
+  const chips = el("div", "chips");
+  (tea.matched || []).forEach((d) => chips.appendChild(el("span", "chip match", `✓ ${d}`)));
+  (tea.missing || []).forEach((d) => chips.appendChild(el("span", "chip", `– ${d}`)));
+  (tea.avoided_present || []).forEach((d) => chips.appendChild(el("span", "chip avoid", `! ${d}`)));
+  if (chips.childNodes.length) card.appendChild(chips);
+  const href = safeHref(tea.url);
+  if (href) {
+    const link = el("a", null, "Открыть в магазине →");
+    link.href = href; link.target = "_blank"; link.rel = "noopener noreferrer";
+    card.appendChild(link);
+  }
+  return card;
+}
+
+function cardsGrid(teas) {
+  const grid = el("div", "cards");
+  teas.forEach((tea) => grid.appendChild(teaCard(tea)));
+  return grid;
+}
+
+function rankedToCard(item) {
+  const t = item.tea || {};
+  return {
+    name: t.name, brand: t.brand, category: t.category, shop: t.vendor_site,
+    price: priceLabel(t.price, t.price_currency, t.grams), in_stock: t.in_stock, url: t.source_url,
+    matched: item.matched, missing: item.missing, avoided_present: item.avoided_present,
+  };
+}
+
+function photoBox(photo) {
+  const box = el("div", "photo-box");
+  box.appendChild(el("strong", null, "С фото прочитано"));
+  if (!photo.is_tea_package) box.appendChild(el("div", "meta", "Упаковка чая на фото не распознана уверенно."));
+  const list = el("dl");
+  const rows = [
+    ["Название", photo.name], ["Бренд", photo.brand], ["Категория", photo.category ? categoryLabel(photo.category) : null],
+    ["Ноты", (photo.flavour_notes || []).join(", ") || null], ["Уверенность", CONFIDENCE_LABELS[photo.confidence] || photo.confidence],
+  ];
+  rows.forEach(([label, value]) => {
+    list.appendChild(el("dt", null, label));
+    list.appendChild(el("dd", null, value || "не прочитано"));
+  });
+  box.appendChild(list);
+  return box;
+}
+
+function toolChips(tools) {
+  const box = el("div", "chips");
+  (tools || []).forEach((tool) => {
+    const chip = el("span", `chip tool${tool.outcome === "ok" ? "" : " fail"}`, `${tool.name} · ${Math.round(Number(tool.duration_ms) || 0)} мс`);
+    chip.title = `результат: ${tool.outcome}`;
+    box.appendChild(chip);
+  });
+  return box;
+}
+
+function replyFooter(data) {
+  const parts = [`prompt ${data.prompt_version}`, `model ${data.model}`];
+  if (data.outcome && data.outcome !== "answered") parts.push(OUTCOME_LABELS[data.outcome] || data.outcome);
+  return el("div", "meta", parts.join(" · "));
+}
+
+class ChatLog {
+  constructor(node, emptyText) {
+    this.node = node; this.emptyText = emptyText; this.typingNode = null; this.clear();
+  }
+  clear() {
+    this.node.replaceChildren(el("p", "empty", this.emptyText));
+  }
+  add(role, build) {
+    const empty = this.node.querySelector(".empty");
+    if (empty) empty.remove();
+    const msg = el("div", `msg ${role}`);
+    build(msg);
+    this.node.insertBefore(msg, this.typingNode);
+    this.node.scrollTop = this.node.scrollHeight;
+    return msg;
+  }
+  user(text, imageUrl) {
+    return this.add("user", (msg) => {
+      const bubble = el("div", "bubble");
+      if (imageUrl) { const img = el("img", "sent-photo"); img.src = imageUrl; img.alt = "Отправленное фото"; bubble.appendChild(img); }
+      bubble.appendChild(document.createTextNode(text));
+      msg.appendChild(bubble);
+    });
+  }
+  error(text) {
+    return this.add("error", (msg) => msg.appendChild(el("div", "bubble", text)));
+  }
+  typing(on) {
+    if (on && !this.typingNode) {
+      this.typingNode = el("div", "msg bot");
+      const bubble = el("div", "bubble typing");
+      bubble.setAttribute("aria-label", "Агент думает");
+      for (let i = 0; i < 3; i += 1) bubble.appendChild(el("i"));
+      this.typingNode.appendChild(bubble);
+      this.node.appendChild(this.typingNode);
+      this.node.scrollTop = this.node.scrollHeight;
+    } else if (!on && this.typingNode) {
+      this.typingNode.remove(); this.typingNode = null;
+    }
+  }
+}
+
+async function api(method, path, body, headers) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const init = { method, headers: { Accept: "application/json", ...(headers || {}) }, signal: controller.signal };
+  if (body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(body); }
+  try {
+    const response = await fetch(path, init);
+    let data = null;
+    try { data = await response.json(); } catch { data = null; }
+    return { ok: response.ok, status: response.status, data, retryAfter: response.headers.get("Retry-After") };
+  } catch (error) {
+    const timedOut = error && error.name === "AbortError";
+    return { ok: false, status: 0, data: null, retryAfter: null, network: timedOut ? "Сервер не ответил вовремя." : "Нет соединения с сервером." };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function detailText(detail) {
+  if (detail === null || detail === undefined) return "";
+  if (typeof detail === "string") {
+    if (DETAIL_LABELS[detail]) return `${DETAIL_LABELS[detail]} (${detail})`;
+    return detail.startsWith("llm_") ? `Языковая модель недоступна (${detail})` : detail;
+  }
+  if (Array.isArray(detail)) {
+    return detail.map((item) => {
+      if (item && typeof item === "object") {
+        const where = Array.isArray(item.loc) ? item.loc.filter((part) => part !== "body").join(".") : "";
+        return `${where ? where + ": " : ""}${item.msg || JSON.stringify(item)}`;
+      }
+      return String(item);
+    }).join("\n");
+  }
+  if (typeof detail === "object" && detail.unknown_descriptors) {
+    const lines = Object.entries(detail.unknown_descriptors).map(([term, suggestions]) =>
+      `«${term}»${suggestions && suggestions.length ? `: возможно, ${suggestions.join(", ")}` : ": похожих не найдено"}`);
+    return `Неизвестные дескрипторы:\n${lines.join("\n")}`;
+  }
+  return JSON.stringify(detail);
+}
+
+function describeError(result) {
+  if (result.network) return result.network;
+  const detail = detailText(result.data && result.data.detail);
+  switch (result.status) {
+    case 503: {
+      const wait = result.retryAfter ? ` Попробуйте через ${result.retryAfter} с.` : "";
+      return `Сервис временно недоступен: ${detail || "без подробностей"}.${wait}`;
+    }
+    case 401: return "Нужен токен оператора: введите его в поле над чатом и повторите.";
+    case 404: return `Не найдено: ${detail || "ресурс не существует"}`;
+    case 409: return `Конфликт: ${detail}`;
+    case 422: return `Запрос отклонён: ${detail}`;
+    default: return `Ошибка ${result.status || ""}: ${detail || "неизвестная ошибка"}`.trim();
+  }
+}
+
+async function loadStatus() {
+  const box = $("status");
+  const result = await api("GET", "/api/v1/agents/status");
+  if (!result.ok || !result.data) {
+    box.replaceChildren(el("span", "pill bad", `статус недоступен: ${describeError(result)}`));
+    return;
+  }
+  const s = result.data;
+  box.replaceChildren(
+    el("span", `pill ${s.catalog_loaded ? "ok" : "bad"}`, s.catalog_loaded ? `каталог: ${s.catalog_teas} чаёв` : "каталог не загружен"),
+    el("span", "pill", `профили: ${s.profile_model_version || "нет"}`),
+    el("span", `pill ${s.llm_configured ? "ok" : "bad"}`, `LLM: ${s.llm_model}${s.llm_configured ? "" : " (не настроена)"}`),
+    el("span", `pill ${s.operator_enabled ? "ok" : ""}`, s.operator_enabled ? "оператор включён" : "оператор выключен"),
+  );
+}
+
+function setupTabs() {
+  const buttons = document.querySelectorAll("nav.tabs button");
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    buttons.forEach((other) => other.setAttribute("aria-selected", String(other === button)));
+    document.querySelectorAll(".panel").forEach((panel) => { panel.hidden = panel.id !== `panel-${button.dataset.tab}`; });
+    store.set("tab", button.dataset.tab);
+    if (button.dataset.tab === "structured") vocabulary.load();
+  }));
+  const saved = store.get("tab");
+  const initial = saved && document.querySelector(`nav.tabs button[data-tab="${saved}"]`);
+  if (initial) initial.click();
+}
+
+function bindComposer(textarea, form) {
+  textarea.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); }
+  });
+  textarea.addEventListener("input", () => {
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 180)}px`;
+  });
+}
+
+function setBusy(busy, ...controls) { controls.forEach((control) => { control.disabled = busy; }); }
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
+    image.src = url;
+  });
+}
+
+async function downscaleToJpeg(file) {
+  const image = await loadImage(file);
+  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return { dataUrl: canvas.toDataURL("image/jpeg", 0.85), width: canvas.width, height: canvas.height };
+}
+
+const sommelier = {
+  log: null, image: null, busy: false,
+  init() {
+    this.log = new ChatLog($("s-log"), "Расскажите, какой чай вам хочется, или прикрепите фото упаковки, чтобы найти похожий.");
+    bindComposer($("s-text"), $("s-form"));
+    $("s-form").addEventListener("submit", (event) => { event.preventDefault(); this.send(); });
+    $("s-new").addEventListener("click", () => this.reset());
+    $("s-attach").addEventListener("click", () => $("s-file").click());
+    $("s-file").addEventListener("change", () => this.attach());
+    $("s-preview-clear").addEventListener("click", () => this.clearImage());
+    this.showConversation();
+  },
+  showConversation() {
+    const id = store.get("sommelier_conversation");
+    $("s-conv").textContent = id ? `Диалог ${id.slice(0, 8)}…` : "Диалог ещё не начат";
+  },
+  reset() {
+    store.set("sommelier_conversation", null);
+    this.log.clear(); this.clearImage(); this.showConversation();
+  },
+  async attach() {
+    const file = $("s-file").files[0];
+    $("s-file").value = "";
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { this.log.error("Поддерживаются только JPEG, PNG и WebP."); return; }
+    try {
+      const result = await downscaleToJpeg(file);
+      if (result.dataUrl.length > MAX_DATA_URL_CHARS) { this.log.error("Фото слишком большое даже после сжатия (лимит 4 МиБ)."); return; }
+      this.image = result.dataUrl;
+      $("s-preview-img").src = result.dataUrl;
+      $("s-preview-text").textContent = `${result.width}×${result.height}, ${Math.round(result.dataUrl.length * 0.75 / 1024)} КиБ. Фото уйдёт со следующим сообщением.`;
+      $("s-preview").hidden = false;
+    } catch {
+      this.log.error("Не удалось прочитать изображение.");
+    }
+  },
+  clearImage() {
+    this.image = null; $("s-preview").hidden = true; $("s-preview-img").removeAttribute("src");
+  },
+  async send() {
+    if (this.busy) return;
+    const textarea = $("s-text");
+    let text = textarea.value.trim();
+    if (!text && !this.image) return;
+    if (!text) text = "Что это за чай и что похожее есть в каталоге?";
+    const image = this.image;
+    const conversationId = store.get("sommelier_conversation");
+    this.log.user(text, image);
+    textarea.value = ""; textarea.style.height = "";
+    this.clearImage();
+    this.busy = true;
+    setBusy(true, textarea, $("s-send"), $("s-attach"), $("s-new"));
+    this.log.typing(true);
+    const result = await api("POST", "/api/v1/agents/sommelier/messages", { conversation_id: conversationId || null, text, image: image || null });
+    this.log.typing(false);
+    this.busy = false;
+    setBusy(false, textarea, $("s-send"), $("s-attach"), $("s-new"));
+    textarea.focus();
+    if (!result.ok || !result.data) {
+      if (result.status === 404) store.set("sommelier_conversation", null);
+      this.showConversation();
+      this.log.error(describeError(result));
+      return;
+    }
+    const data = result.data;
+    store.set("sommelier_conversation", data.conversation_id);
+    this.showConversation();
+    this.log.add("bot", (msg) => {
+      const bubble = el("div", "bubble");
+      bubble.appendChild(formatText(data.reply));
+      msg.appendChild(bubble);
+      if (data.photo) msg.appendChild(photoBox(data.photo));
+      if (data.teas && data.teas.length) msg.appendChild(cardsGrid(data.teas));
+      if (data.tools && data.tools.length) msg.appendChild(toolChips(data.tools));
+      msg.appendChild(replyFooter(data));
+    });
+  },
+};
+
+const operator = {
+  log: null, busy: false,
+  init() {
+    this.log = new ChatLog($("o-log"), "Чат оператора: спросите о состоянии каталога или попросите запустить проверку. Действия выполняются только после подтверждения.");
+    $("o-token").value = store.get("operator_token") || "";
+    $("o-token").addEventListener("input", () => store.set("operator_token", $("o-token").value.trim()));
+    bindComposer($("o-text"), $("o-form"));
+    $("o-form").addEventListener("submit", (event) => { event.preventDefault(); this.send(); });
+    $("o-new").addEventListener("click", () => { store.set("operator_conversation", null); this.log.clear(); });
+  },
+  headers() {
+    const token = $("o-token").value.trim();
+    return token ? { "X-Operator-Token": token } : {};
+  },
+  lock(busy) {
+    this.busy = busy;
+    setBusy(busy, $("o-text"), $("o-send"), $("o-new"));
+    this.log.typing(busy);
+  },
+  disableOpenActions(note) {
+    this.log.node.querySelectorAll(".action-card").forEach((card) => {
+      const buttons = card.querySelectorAll("button:not(:disabled)");
+      if (!buttons.length) return;
+      buttons.forEach((button) => { button.disabled = true; });
+      card.querySelector(".buttons").appendChild(el("span", "meta", note));
+    });
+  },
+  async send() {
+    if (this.busy) return;
+    const textarea = $("o-text");
+    const text = textarea.value.trim();
+    if (!text) return;
+    if (!$("o-token").value.trim()) { this.log.error("Введите токен оператора."); $("o-token").focus(); return; }
+    this.disableOpenActions("заменено новым сообщением");
+    this.log.user(text);
+    textarea.value = ""; textarea.style.height = "";
+    this.lock(true);
+    const conversationId = store.get("operator_conversation");
+    const result = await api("POST", "/api/v1/agents/operator/messages", { conversation_id: conversationId || null, text }, this.headers());
+    this.lock(false);
+    textarea.focus();
+    this.handle(result);
+  },
+  async decide(actionId, approve, card) {
+    if (this.busy) return;
+    card.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+    this.lock(true);
+    const result = await api("POST", `/api/v1/agents/operator/actions/${encodeURIComponent(actionId)}`, { approve }, this.headers());
+    this.lock(false);
+    const recoverable = result.status === 401 || result.status === 503 || result.status === 0;
+    if (!result.ok && recoverable) card.querySelectorAll("button").forEach((button) => { button.disabled = false; });
+    else if (!result.ok) card.querySelector(".buttons").appendChild(el("span", "meta", "решение не принято"));
+    else card.querySelector(".buttons").appendChild(el("span", "meta", approve ? "подтверждено" : "отклонено"));
+    this.handle(result);
+  },
+  handle(result) {
+    if (!result.ok || !result.data) {
+      if (result.status === 404) store.set("operator_conversation", null);
+      if (result.status === 401) $("o-token").focus();
+      this.log.error(describeError(result));
+      return;
+    }
+    const data = result.data;
+    store.set("operator_conversation", data.conversation_id);
+    this.log.add("bot", (msg) => {
+      const bubble = el("div", "bubble");
+      bubble.appendChild(formatText(data.reply));
+      msg.appendChild(bubble);
+      if (data.pending_action) msg.appendChild(this.actionCard(data.pending_action));
+      if (data.tools && data.tools.length) msg.appendChild(toolChips(data.tools));
+      msg.appendChild(replyFooter(data));
+    });
+  },
+  actionCard(action) {
+    const card = el("div", "action-card");
+    card.appendChild(el("div", "title", `Требуется подтверждение · ${action.tool}`));
+    card.appendChild(el("div", "summary", action.summary));
+    const buttons = el("div", "buttons");
+    const approve = el("button", "btn ok", "Подтвердить");
+    const reject = el("button", "btn no", "Отклонить");
+    approve.type = "button"; reject.type = "button";
+    approve.addEventListener("click", () => this.decide(action.action_id, true, card));
+    reject.addEventListener("click", () => this.decide(action.action_id, false, card));
+    buttons.append(approve, reject);
+    card.appendChild(buttons);
+    return card;
+  },
+};
+
+const vocabulary = {
+  loaded: false, loading: false, descriptors: [],
+  async load() {
+    if (this.loaded || this.loading) return;
+    this.loading = true;
+    const result = await api("GET", "/api/v1/catalog/vocabulary");
+    this.loading = false;
+    if (!result.ok || !result.data) {
+      structured.showError(`Словарь не загружен. ${describeError(result)}`);
+      $("p-cats").replaceChildren(el("span", "meta", "Категории недоступны."));
+      return;
+    }
+    this.loaded = true;
+    structured.showError(null);
+    this.descriptors = result.data.descriptors || [];
+    $("p-vocab").replaceChildren(...this.descriptors.map((d) => { const option = el("option"); option.value = d; return option; }));
+    $("p-cats").replaceChildren(...(result.data.categories || []).map((code) => {
+      const label = el("label");
+      const box = el("input");
+      box.type = "checkbox"; box.value = code;
+      box.addEventListener("change", () => structured.limitCategories(box));
+      label.append(box, document.createTextNode(categoryLabel(code)));
+      label.title = code;
+      return label;
+    }));
+  },
+};
+
+const structured = {
+  wanted: [], avoid: [], exclude: [],
+  limits: { wanted: 8, avoid: 8, exclude: 12 },
+  init() {
+    $("p-want-add").addEventListener("click", () => this.add("wanted", "p-want-input"));
+    $("p-avoid-add").addEventListener("click", () => this.add("avoid", "p-avoid-input"));
+    $("p-exclude-add").addEventListener("click", () => this.add("exclude", "p-exclude-input"));
+    [["p-want-input", "wanted"], ["p-avoid-input", "avoid"], ["p-exclude-input", "exclude"]].forEach(([id, kind]) => {
+      $(id).addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); this.add(kind, id); } });
+    });
+    $("p-run").addEventListener("click", () => this.run());
+    $("p-reset").addEventListener("click", () => this.reset());
+  },
+  showError(text) {
+    $("p-error").hidden = !text;
+    $("p-error").textContent = text || "";
+  },
+  add(kind, inputId) {
+    const input = $(inputId);
+    const term = input.value.trim().toLowerCase();
+    if (!term) return;
+    const list = this[kind];
+    if (list.some((item) => (item.descriptor || item) === term)) { input.value = ""; return; }
+    if (list.length >= this.limits[kind]) { this.showError(`Не больше ${this.limits[kind]} дескрипторов в этом списке.`); return; }
+    list.push(kind === "wanted" ? { descriptor: term, weight: Number($("p-want-weight").value) } : term);
+    input.value = "";
+    this.showError(null);
+    this.render(kind);
+  },
+  render(kind) {
+    const target = $({ wanted: "p-want-list", avoid: "p-avoid-list", exclude: "p-exclude-list" }[kind]);
+    const chipClass = { wanted: "match", avoid: "avoid", exclude: "" }[kind];
+    target.replaceChildren(...this[kind].map((item, index) => {
+      const label = kind === "wanted" ? `${item.descriptor} · ${item.weight}` : item;
+      const chip = el("button", `chip removable ${chipClass}`, label);
+      chip.type = "button"; chip.title = "Убрать";
+      chip.addEventListener("click", () => { this[kind].splice(index, 1); this.render(kind); });
+      return chip;
+    }));
+  },
+  limitCategories(changed) {
+    const checked = document.querySelectorAll("#p-cats input:checked");
+    if (checked.length > 6) { changed.checked = false; this.showError("Можно выбрать не больше 6 категорий."); }
+  },
+  reset() {
+    this.wanted = []; this.avoid = []; this.exclude = [];
+    ["wanted", "avoid", "exclude"].forEach((kind) => this.render(kind));
+    document.querySelectorAll("#p-cats input").forEach((box) => { box.checked = false; });
+    $("p-limit").value = "3";
+    $("p-result").replaceChildren();
+    this.showError(null);
+  },
+  async run() {
+    const limit = Math.min(10, Math.max(1, Math.round(Number($("p-limit").value) || 3)));
+    $("p-limit").value = String(limit);
+    const body = {
+      wanted: this.wanted, avoid: this.avoid, exclude: this.exclude,
+      categories: [...document.querySelectorAll("#p-cats input:checked")].map((box) => box.value), limit,
+    };
+    this.showError(null);
+    $("p-run").disabled = true;
+    $("p-result").replaceChildren(el("p", "meta", "Подбираем…"));
+    const result = await api("POST", "/api/v1/recommendations", body);
+    $("p-run").disabled = false;
+    if (!result.ok || !result.data) {
+      $("p-result").replaceChildren();
+      this.showError(describeError(result));
+      return;
+    }
+    const ranking = result.data;
+    const nodes = [];
+    if (ranking.items && ranking.items.length) nodes.push(cardsGrid(ranking.items.map(rankedToCard)));
+    else nodes.push(el("p", "meta", "Подходящих чаёв не нашлось. Попробуйте ослабить ограничения."));
+    nodes.push(el("div", "summary-line", `кандидатов: ${ranking.candidates}, исключено ограничениями: ${ranking.excluded}, версия профилей: ${ranking.model_version}`));
+    $("p-result").replaceChildren(...nodes);
+  },
+};
+
+sommelier.init();
+operator.init();
+structured.init();
+setupTabs();
+loadStatus();
+setInterval(loadStatus, 30000);
+</script>
+</body>
+</html>

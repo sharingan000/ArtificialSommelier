@@ -35,6 +35,12 @@ services:
     environment:
       <<: *pipeline-environment
       OTEL_SERVICE_NAME: ${API_SERVICE_NAME:-app}
+      APP_LLM_BASE_URL: ${APP_LLM_BASE_URL:-}
+      APP_LLM_API_KEY: ${APP_LLM_API_KEY:-}
+      APP_LLM_MODEL: ${APP_LLM_MODEL:-bonsai2-27b}
+      APP_OPERATOR_TOKEN: ${APP_OPERATOR_TOKEN:-}
+      APP_CATALOG_PROFILE_VERSION: ${APP_CATALOG_PROFILE_VERSION:-}
+      APP_GRAFANA_PASSWORD: ${GRAFANA_PASSWORD:-local-grafana-only}
     ports:
       - "127.0.0.1:${WEB_PORT:-8000}:8000"
     depends_on:
@@ -116,6 +122,32 @@ services:
     healthcheck:
       disable: true
     mem_limit: 512m
+
+  indexer:
+    profiles: [tools]
+    image: artificial-sommelier:local
+    build: .
+    entrypoint: ["python", "-m", "src.recommend.index_catalog"]
+    command: ["/app/data/processed/tea_catalog.parquet"]
+    environment:
+      <<: *pipeline-environment
+      OTEL_SERVICE_NAME: indexer
+      APP_MLFLOW_TRACKING_URI: http://mlflow:5000
+      APP_MODEL_NAME: ${APP_MODEL_NAME:-tea-descriptor-extractor}
+      APP_MODEL_ALIAS: ${APP_MODEL_ALIAS:-champion}
+      MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD: "false"
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+    volumes:
+      - ./data/processed:/app/data/processed:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+    networks: [backend]
+    healthcheck:
+      disable: true
+    mem_limit: 768m
 
   rabbitmq:
     image: rabbitmq:4.3.5-management-alpine

@@ -12,7 +12,7 @@ from opentelemetry.sdk.resources import OTELResourceDetector, Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-from src.telemetry.metrics import PipelineMetrics
+from src.telemetry.metrics import AgentMetrics, PipelineMetrics
 
 
 def exporter_enabled(signal: str) -> bool:
@@ -43,6 +43,7 @@ class Telemetry:
         self.metric_provider: MeterProvider | None = None
         self.tracer: trace.Tracer = trace.NoOpTracer()
         self.metrics = PipelineMetrics(NoOpMeter("sommelier"), 0.2)
+        self.agents = AgentMetrics(NoOpMeter("sommelier"))
 
     def start(self, service: str, version: str, inference_delay: float = 0.2) -> None:
         resource = Resource.create(
@@ -66,9 +67,9 @@ class Telemetry:
             self.metric_provider = MeterProvider(
                 resource=resource, metric_readers=[reader], shutdown_on_exit=False
             )
-            self.metrics = PipelineMetrics(
-                self.metric_provider.get_meter("sommelier"), inference_delay
-            )
+            meter = self.metric_provider.get_meter("sommelier")
+            self.metrics = PipelineMetrics(meter, inference_delay)
+            self.agents = AgentMetrics(meter)
 
     def stop(self) -> None:
         if self.trace_provider is not None:
@@ -79,6 +80,7 @@ class Telemetry:
             self.metric_provider = None
         self.tracer = trace.NoOpTracer()
         self.metrics = PipelineMetrics(NoOpMeter("sommelier"), 0.2)
+        self.agents = AgentMetrics(NoOpMeter("sommelier"))
 
 
 telemetry: Telemetry = Telemetry()

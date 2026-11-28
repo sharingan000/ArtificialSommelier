@@ -69,7 +69,7 @@ jobs:
       - name: Run pre-commit checks
         run: uv run --locked pre-commit run --all-files
       - name: Check types
-        run: uv run --locked mypy src/web src/ml src/pipeline src/telemetry
+        run: uv run --locked mypy src/web src/ml src/pipeline src/telemetry src/agents src/recommend
       - name: Run all tests with PostgreSQL
         run: uv run --locked pytest --run-integration -q
       - name: Upload coverage reports

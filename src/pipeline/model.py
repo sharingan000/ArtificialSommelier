@@ -34,7 +34,7 @@ class LoadedModel:
 ModelLoader = Callable[[Settings], LoadedModel]
 
 
-def load_from_registry(settings: Settings) -> LoadedModel:
+def load_from_registry(settings: Settings, version_number: str | None = None) -> LoadedModel:
     """Resolve the configured alias to a version and load exactly that version.
 
     Resolving first means the version reported by the service is the one that
@@ -42,6 +42,7 @@ def load_from_registry(settings: Settings) -> LoadedModel:
 
     Args:
         settings: Settings - tracking URI, registered model name and alias
+        version_number: str | None - explicit version that bypasses the alias
 
     Return:
         LoadedModel: the pyfunc model with its registry coordinates
@@ -51,11 +52,15 @@ def load_from_registry(settings: Settings) -> LoadedModel:
     os.environ.setdefault("MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD", "false")
     mlflow.set_tracking_uri(settings.mlflow_tracking_uri)
     client = MlflowClient()
-    version = client.get_model_version_by_alias(settings.model_name, settings.model_alias)
+    version = (
+        client.get_model_version(settings.model_name, version_number)
+        if version_number is not None
+        else client.get_model_version_by_alias(settings.model_name, settings.model_alias)
+    )
     model = pyfunc.load_model(f"models:/{settings.model_name}/{version.version}")
     info = ModelInfo(
         name=settings.model_name,
-        alias=settings.model_alias,
+        alias=settings.model_alias if version_number is None else "none",
         version=str(version.version),
         run_id=version.run_id,
     )

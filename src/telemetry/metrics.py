@@ -30,3 +30,26 @@ class PipelineMetrics:
     @staticmethod
     def memory(options: CallbackOptions) -> Iterable[Observation]:
         return (Observation(psutil.Process().memory_info().rss),)
+
+
+LLM_DURATION_BUCKETS: tuple[float, ...] = (0.25, 0.5, 1, 2, 3, 5, 8, 13, 20, 30, 60)
+LLM_WAIT_BUCKETS: tuple[float, ...] = (0.01, 0.1, 0.5, 1, 2, 5, 10, 20, 40)
+
+
+class AgentMetrics:
+    def __init__(self, meter: Meter) -> None:
+        self.llm_requests = meter.create_counter("sommelier_llm_requests")
+        self.llm_tokens = meter.create_counter("sommelier_llm_tokens")
+        self.llm_duration = meter.create_histogram(
+            "sommelier_llm_duration_seconds",
+            explicit_bucket_boundaries_advisory=LLM_DURATION_BUCKETS,
+        )
+        self.llm_wait = meter.create_histogram(
+            "sommelier_llm_wait_seconds", explicit_bucket_boundaries_advisory=LLM_WAIT_BUCKETS
+        )
+        self.agent_turns = meter.create_counter("sommelier_agent_turns")
+        self.agent_turn_duration = meter.create_histogram(
+            "sommelier_agent_turn_duration_seconds",
+            explicit_bucket_boundaries_advisory=LLM_DURATION_BUCKETS,
+        )
+        self.tool_calls = meter.create_counter("sommelier_agent_tool_calls")

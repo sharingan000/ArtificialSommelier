@@ -18,6 +18,8 @@ COPY src/web ./src/web
 COPY src/telemetry ./src/telemetry
 COPY src/ml ./src/ml
 COPY src/pipeline ./src/pipeline
+COPY src/recommend ./src/recommend
+COPY src/agents ./src/agents
 COPY src/data/__init__.py src/data/descriptor_vocab.py ./src/data/
 USER 10001:10001
 EXPOSE 8000
