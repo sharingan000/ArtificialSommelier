@@ -7,7 +7,7 @@
 краткого обзора, [docs/project-context.md](docs/project-context.md) для подробностей и принятых
 решений.
 
-## Status as of 2026-11-19
+## Status as of 2026-11-28
 
 Homework 2 is complete: FastAPI application, PostgreSQL pool, operational endpoints, tests,
 Docker, Compose, pre-commit and a CI/CD pipeline that published version 0.1.0 to GHCR.
@@ -23,6 +23,11 @@ Homework 5 adds correlated JSON logs, distributed traces and pipeline metrics.
 Use the [observability lab guide](#observability-lab) to run the stack and the
 [dashboard guide](docs/observability-dashboard.md) to interpret its queries.
 
+Homework 6 (branch `feature/hw6-agent`) makes the service recommend teas for the first time and
+adds two agents over the course LLM gateway: a sommelier for users (Russian requests, package
+photos, feedback) and an operator for the team (questions over metrics, logs and traces, and
+actions that run only after a person approves them). See [AI agents](#ai-agents-homework-6).
+
 For the team: [short homework guide](docs/homework-guide.md).
 
 | Что | Состояние |
@@ -32,11 +37,59 @@ For the team: [short homework guide](docs/homework-guide.md).
 | Эталон для оценки извлечения признаков | 300 размеченных пар, сверен независимо |
 | Обучающий набор дескрипторов | 1200 размеченных пар, слепая сверка F1 0,932 |
 | Экстрактор вкусовых признаков | шесть вариантов в MLflow, лучший micro-F1 0,736 на эталоне (0,727 на CV) |
-| Подбор и ранжирование | не начат |
-| Web application | Operational endpoints, `POST /api/v1/tasks` and `GET /api/v1/tasks/{task_id}` |
+| Подбор и ранжирование | профили каталога из экстрактора v5 и TF-IDF; на свежем тестовом наборе релевантность@3 1,49 против 1,46 у TF-IDF (в пределах погрешности), без нарушений исключений |
+| Web application | Operational endpoints, task API, `POST /api/v1/recommendations`, agent chat at `/` |
+| Agents | Sommelier and operator over an OpenAI-compatible gateway, approved actions, photo reading; [details](#ai-agents-homework-6) |
 | Task pipeline | RabbitMQ 4.3 queue limit 100, prefetch 4, DLQ, FastStream worker, batch source; [experiment](#experiment) |
 | Containers | Application, worker, RabbitMQ, PostgreSQL, MLflow server, its PostgreSQL and SeaweedFS in Compose |
 | CI/CD | Linux, Windows and Compose checks; the Compose job queues a task, registers a model and waits for the worker's result |
+
+## AI agents (homework 6)
+
+The browser chat at `http://localhost:8000/` has three tabs. **Сомелье** talks to users,
+**Подбор по настройкам** ranks the catalogue from explicit settings without the LLM, and
+**Оператор** answers the team's questions about the running pipeline.
+
+| Component | Can do | Cannot do |
+| --- | --- | --- |
+| Sommelier agent | Search and rank the catalogue, find similar teas, find a tea by name, save feedback | Touch queues, the DLQ, logs or metrics |
+| Label reader | Turn a package photo into validated JSON (name, brand, category, notes from the vocabulary) | Call any tool |
+| Operator agent (needs `X-Operator-Token`) | Query Prometheus, Loki, Tempo, RabbitMQ, PostgreSQL and Grafana alerts; propose DLQ replay, a test task or a sommelier self-check | Run an action before a person approves the stored arguments |
+
+The split follows the permissions, not the topics: the sommelier receives untrusted text and
+photos from anyone, so it has no tool that can change the system. Running the same model behind
+a router would add calls to a gateway limited to 20 requests per minute without adding a capability.
+
+### Run
+
+Add your own gateway key and an operator token to `.env` (see `.env.example`), start the stack,
+index the catalogue once with the extractor version used for ranking, then restart the API.
+
+```bash
+docker compose --profile observability up -d --build --wait
+docker compose --profile tools run --rm indexer /app/data/processed/tea_catalog.parquet --model-version 5
+docker compose restart app
+curl -s http://localhost:8000/api/v1/agents/status
+```
+
+In Git Bash on Windows prefix the indexer command with `MSYS_NO_PATHCONV=1`. The API keeps the
+loaded catalogue in memory, so restart it after re-indexing. `APP_CATALOG_PROFILE_VERSION` pins
+the profile version; without it the most recently indexed version is used.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/v1/agents/sommelier/messages` | `{conversation_id?, text, image?}`; the image is a JPEG, PNG or WebP data URL up to 4 MiB |
+| `POST /api/v1/agents/operator/messages` | `{conversation_id?, text}` with the `X-Operator-Token` header |
+| `POST /api/v1/agents/operator/actions/{action_id}` | `{approve: true or false}`; an action runs at most once |
+| `POST /api/v1/recommendations` | Structured preferences: wanted descriptors with weights, avoid, exclude, categories, shops |
+| `GET /api/v1/agents/status`, `GET /api/v1/catalog/vocabulary` | Readiness of the catalogue and the LLM, the descriptor vocabulary |
+
+The gateway allows 20 requests per minute and two concurrent requests per key. The API enforces
+both limits locally, keeps one concurrent slot and five requests per minute for the operator,
+lets a request wait at most 20 seconds for a slot and otherwise answers `503` with `Retry-After`. Agent spans, token and latency
+metrics and the **Agents** Grafana dashboard come from the same OpenTelemetry setup as homework 5.
+
+Evaluation, defence scenario and design notes: [homework guide, ДЗ 6](docs/homework-guide.md#дз-6-агенты).
 
 ## Быстрый старт
 
